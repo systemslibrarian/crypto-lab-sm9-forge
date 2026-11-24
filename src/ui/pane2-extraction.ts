@@ -630,7 +630,7 @@ export function buildPane2(host: ExhibitHost): Exhibit {
     ]);
   }
 
-  function render(result: Rendered): void {
+  function render(result: Rendered): string | undefined {
     const { outcome, master, side, map } = result;
     const generator = side === 'signature' ? 'P1' : 'P2';
     const keyName = side === 'signature' ? 'ds_A' : 'de_B';
@@ -690,14 +690,14 @@ export function buildPane2(host: ExhibitHost): Exhibit {
     );
 
     renderQuestions(result);
-    renderAnnex(result, key, keyName);
+    return renderAnnex(result, key, keyName);
   }
 
   function renderAnnex(
     result: Rendered,
     key: { x: string; y: string; group: string },
     keyName: string,
-  ): void {
+  ): string | undefined {
     const { outcome, map } = result;
     if (!outcome.ok) return;
     const expectation = annexExpectation(result.side, identityInput.value, outcome.hid);
@@ -715,7 +715,7 @@ export function buildPane2(host: ExhibitHost): Exhibit {
           'p2-annex-none',
         ),
       ]);
-      return;
+      return 'no published comparison for these inputs';
     }
 
     const rows: [string, string, string][] = [
@@ -759,24 +759,29 @@ export function buildPane2(host: ExhibitHost): Exhibit {
         'p2-annex-why',
       ),
     ]);
+    return allMatch ? `reproduced ${expectation.label}` : `differs from ${expectation.label}`;
   }
 
+  let generation = 0;
   function run(): void {
+    const current = ++generation;
     cancelReveal();
     const side = sideSelect.value as Side;
     paintRelation(side);
     clear(rekeyHost);
     defer(() => {
+      if (current !== generation) return;
       const hid = Number(hidSelect.value);
       const master = masterScalar(side);
       const map = mapControl.get() as Map1;
       const outcome = extract(side, identityInput.value, hid, master, map);
-      render({ outcome, master, side, map });
-      if (outcome.ok) {
+      const comparison = render({ outcome, master, side, map });
+      if (outcome.ok && comparison !== undefined) {
         const keyName = side === 'signature' ? 'ds_A' : 'de_B';
         host.onComplete(
           `${keyName} issued for "${identityInput.value}" at hid ${hidHex(hid)}`
-            + (map === 'altered' ? ', under an ALTERED H1' : ', reproducing the annex')
+            + (map === 'altered' ? ', under an ALTERED H1' : '')
+            + `, ${comparison}`
             + ' — one inversion mod N, one scalar multiplication',
         );
       } else {
@@ -789,6 +794,7 @@ export function buildPane2(host: ExhibitHost): Exhibit {
 
   /** Drop every verdict about the previous input, and say nothing in its place. */
   function retire(): void {
+    generation++;
     cancelReveal();
     paintRelation(sideSelect.value as Side);
     setVerdict(verdictHost, 'pending', 'pending — no key has been extracted yet');
@@ -799,8 +805,10 @@ export function buildPane2(host: ExhibitHost): Exhibit {
   }
 
   function forceRekey(): void {
+    const current = generation;
     replace(rekeyHost, [statusPill('info', 'computing')]);
     defer(() => {
+      if (current !== generation) return;
       const side = sideSelect.value as Side;
       const hid = Number(hidSelect.value);
       const identity = identityInput.value;
@@ -877,7 +885,29 @@ export function buildPane2(host: ExhibitHost): Exhibit {
     return verdictRoot;
   }
 
+  // An input event retires a partial edit immediately. Returning to the focus
+  // value produces no native change event, so blur must restore its evidence.
+  let identityEdit: { original: string; hadRekey: boolean; changed: boolean } | undefined;
+  identityInput.addEventListener('focus', () => {
+    identityEdit = {
+      original: identityInput.value,
+      hadRekey: rekeyHost.querySelector('[data-testid="p2-rekey-verdict"]') !== null,
+      changed: false,
+    };
+  });
   extractButton.addEventListener('click', run);
+  identityInput.addEventListener('input', () => {
+    if (identityEdit) identityEdit.changed = true;
+    retire();
+  });
+  identityInput.addEventListener('blur', () => {
+    const edit = identityEdit;
+    identityEdit = undefined;
+    if (edit?.changed && identityInput.value === edit.original) {
+      run();
+      if (edit.hadRekey) forceRekey();
+    }
+  });
   identityInput.addEventListener('change', () => {
     retire();
     run();
@@ -1025,6 +1055,8 @@ export function buildPane2(host: ExhibitHost): Exhibit {
   return {
     root,
     reset: () => {
+      generation++;
+      identityEdit = undefined;
       cancelReveal();
       identityInput.value = 'Alice';
       hidSelect.value = String(HID.SIGN);

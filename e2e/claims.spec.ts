@@ -505,6 +505,8 @@ test.describe('retirement of stale verdicts', () => {
     await identity.click();
     await page.keyboard.press('ControlOrMeta+a');
     await identity.pressSequentially('Carol');
+    await expect(at(page, 'p2-annex-badge')).toHaveCount(0);
+    await expect(at(page, 'p2-extract-verdict')).toContainText('pending');
     await identity.blur();
 
     // The stale verdicts are GONE, not merely re-coloured. A page that left
@@ -519,6 +521,7 @@ test.describe('retirement of stale verdicts', () => {
     // than leaving an empty space that reads as "nothing was checked".
     await expect(at(page, 'p2-annex-none')).toBeVisible();
     expect(await text(page, 'p2-annex-none')).toMatch(/Nothing pinned to compare against/);
+    await expect(at(page, 'summary-extract')).toContainText('no published comparison for these inputs');
 
     // The replacement verdict names the input it belongs to, so it cannot be
     // mistaken for the retired one.
@@ -526,22 +529,23 @@ test.describe('retirement of stale verdicts', () => {
     expect(await text(page, 'p2-step-idhid')).not.toMatch(/^416c696365/);
   });
 
-  test('re-typing the same identity does NOT retire a fresh verdict', async ({ page }) => {
+  test('returning to the same identity restores its evidence after editing', async ({ page }) => {
     await openLab(page);
     await openDetails(page, 'p2-t1zero-details');
     await at(page, 'p2-force-t1zero').click();
     const headline = await expectVerdict(page, 'p2-rekey-verdict', 'alarm');
     const forcedMaster = await text(page, 'p2-rekey-master');
 
-    // A user who opens the field, selects everything, types the same name and
-    // tabs away has changed nothing. Real key events are used rather than
-    // fill() or selectOption(), because the guard IS the browser's native
-    // change semantics — Playwright's selectOption dispatches `change`
-    // unconditionally and would test the harness instead of the page.
+    // Partial edits retire evidence immediately. Returning to the original
+    // value produces no native change event, so committing that edit must
+    // still restore the original identity's evidence. Real key events cover
+    // that browser behavior, including the no-change blur path.
     const identity = at(page, 'p2-identity');
     await identity.click();
     await page.keyboard.press('ControlOrMeta+a');
     await identity.pressSequentially('Alice');
+    await expect(at(page, 'p2-rekey-verdict')).toHaveCount(0);
+    await expect(at(page, 'p2-extract-verdict')).toContainText('pending');
     await identity.blur();
     await page.waitForTimeout(300);
 
@@ -598,7 +602,7 @@ test.describe('pane 3 (a) — sign and verify', () => {
     await expectStatus(page, 'p3a-verify-status', 'ok', /VERIFIED/);
   });
 
-  test('a fresh nonce changes the signature and not the verdict, and differing is marked INFO', async ({ page }) => {
+  test('a fresh signature verifies and its component comparisons match the displayed bytes', async ({ page }) => {
     await openLab(page);
     await at(page, 'p3a-run').click();
     await expect(at(page, 'p3a-verify-status')).toHaveCount(1);
@@ -613,22 +617,109 @@ test.describe('pane 3 (a) — sign and verify', () => {
     const freshH = await text(page, 'p3a-fresh-h');
     const freshS = await text(page, 'p3a-fresh-s');
 
-    // Same key, same message, different nonce: all three values must move.
-    expect(freshR).not.toBe(pinnedR);
-    expect(freshH).not.toBe(pinnedH);
-    expect(freshS).not.toBe(pinnedS);
+    // Sampling permits the annex nonce to recur. The same inputs must then reproduce it.
+    expect(BigInt('0x' + freshR)).toBeGreaterThan(0n);
+    if (freshR === pinnedR) {
+      expect(freshH).toBe(pinnedH);
+      expect(freshS).toBe(pinnedS);
+    } else {
+      // With this same nonzero key, equal h and S would recover the same r.
+      expect([freshH, freshS]).not.toEqual([pinnedH, pinnedS]);
+    }
 
     // The verdict must NOT move — the verifier recovers w′ from S and h.
     await expectStatus(page, 'p3a-fresh-verify-status', 'ok', /VERIFIED/);
 
-    // Differing from the annex here is the correct outcome, so the page marks
-    // it INFO. A green tick would teach that matching a pinned nonce is the
-    // thing being checked; a red one would call a correct run a failure.
-    await expectStatus(page, 'p3a-fresh-h-badge', 'info', /differs from Annex A, as a fresh nonce must/);
-    await expectStatus(page, 'p3a-fresh-s-badge', 'info', /differs from Annex A, as a fresh nonce must/);
+    // Fresh component comparisons are informative; signature verification is independent.
+    await expectStatus(page, 'p3a-fresh-h-badge', 'info', freshH === pinnedH ? /matches Annex A/ : /differs from Annex A/);
+    await expectStatus(page, 'p3a-fresh-s-badge', 'info', freshS === pinnedS ? /matches Annex A/ : /differs from Annex A/);
 
     // The pinned run is still on screen beside it, not replaced by it.
     expect(await text(page, 'p3a-pinned-h')).toBe(pinnedH);
+  });
+
+  test('a fresh draw equal to the published nonce reports matching components', async ({ page }) => {
+    await openLab(page);
+    await at(page, 'p3a-run').click();
+    await expectStatus(page, 'p3a-verify-status', 'ok', /VERIFIED/);
+    const pinnedR = await text(page, 'p3a-r');
+    await page.evaluate((hex) => {
+      const sample = Uint8Array.from(hex.match(/../g) ?? [], (pair) => parseInt(pair, 16));
+      Object.defineProperty(crypto, 'getRandomValues', {
+        value: (target: Uint8Array) => { target.set(sample); return target; },
+      });
+    }, pinnedR);
+    await openDetails(page, 'p3a-fresh-details');
+    await at(page, 'p3a-fresh-r').click();
+    await expectStatus(page, 'p3a-fresh-verify-status', 'ok', /VERIFIED/);
+    for (const part of ['h', 's']) {
+      expect(await text(page, `p3a-fresh-${part}`)).toBe(await text(page, `p3a-pinned-${part}`));
+      await expectStatus(page, `p3a-fresh-${part}-badge`, 'info', /matches Annex A/);
+    }
+  });
+
+  test('self-verification does not complete Annex A when the displayed signature differs', async ({ page }) => {
+    await openLab(page);
+    await at(page, 'p3a-run').click();
+    await expectStatus(page, 'p3a-verify-status', 'ok', /VERIFIED/);
+    const pinnedR = await text(page, 'p3a-r');
+    // Isolate a wrong pinned-nonce computation without importing the runtime:
+    // read the published run's r, then perturb that nonce conversion on reload.
+    await page.addInitScript((r) => {
+      const original = BigInt;
+      const pinned = original('0x' + r);
+      Object.defineProperty(window, 'BigInt', {
+        value: new Proxy(original, {
+          apply(target, receiver, args) {
+            const value = Reflect.apply(target, receiver, args) as bigint;
+            if (typeof args[0] === 'string' && value === pinned) {
+              return value + 1n;
+            }
+            return value;
+          },
+        }),
+      });
+    }, pinnedR);
+    await openLab(page);
+    await at(page, 'p3a-run').click();
+    await expectStatus(page, 'p3a-verify-status', 'ok', /VERIFIED/);
+    expect(await big(page, 'p3a-r')).toBe(BigInt('0x' + pinnedR) + 1n);
+    await expectStatus(page, 'p3a-dsa-badge', 'ok', /byte-identical/);
+    await expectStatus(page, 'p3a-pinned-h-badge', 'bad', /differs/);
+    await expectStatus(page, 'p3a-pinned-s-badge', 'bad', /differs/);
+    await expect(at(page, 'step-protocols')).not.toHaveAttribute('data-state', 'done');
+    await expect(at(page, 'summary-protocols')).not.toContainText('reproduced byte for byte');
+  });
+
+  test('an interrupted Annex A calculation cannot complete a reset step', async ({ page }) => {
+    await openLab(page);
+    // Hold the next deferred calculation until after a real identity edit.
+    // The control changes scheduling only, not any cryptographic result.
+    await page.evaluate(() => {
+      const original = window.setTimeout.bind(window);
+      Object.defineProperty(window, 'setTimeout', {
+        configurable: true,
+        writable: true,
+        value: (handler: TimerHandler, delay?: number, ...args: unknown[]) => {
+          if (delay === 0 && typeof handler === 'function') {
+            window.setTimeout = original;
+            (window as unknown as { resumePinned: () => void }).resumePinned = () => handler(...args);
+            return 0;
+          }
+          return original(handler, delay, ...args);
+        },
+      });
+    });
+    await at(page, 'p3a-run').click();
+    await expect(at(page, 'p3a-output')).toContainText('computing');
+    await expect.poll(() => page.evaluate(() => typeof (window as unknown as { resumePinned?: () => void }).resumePinned)).toBe('function');
+    await at(page, 'p2-identity').fill('Student');
+    await expect(at(page, 'p2-extract-verdict')).toContainText('pending');
+    await expect(at(page, 'step-protocols')).toHaveAttribute('data-state', 'locked');
+    await page.evaluate(() => (window as unknown as { resumePinned: () => void }).resumePinned());
+    await expect(at(page, 'p3a-verify-status')).toHaveCount(0);
+    await expect(at(page, 'step-protocols')).toHaveAttribute('data-state', 'locked');
+    await expect(at(page, 'summary-protocols')).not.toContainText('reproduced byte for byte');
   });
 
   test('every must-reject case names its failure code and clause step, and the prose count matches the table', async ({ page }) => {
@@ -1255,6 +1346,8 @@ test.describe('pane 5 (b) — the hid divergence', () => {
     // lab, so the verdict is INFO and says what it rules out.
     await expectVerdict(page, 'p5b-literal-verdict', 'info', /DOES NOT COMPLETE/);
     await expect(at(page, 'p5b-literal-verdict').locator('.verdict-bad')).toHaveCount(0);
+    await expect(at(page, 'p5b-third-leg-note')).toContainText('has not compared the Chinese and English editions');
+    await expect(at(page, 'p5b-third-leg-note')).toContainText('do not establish whether the discrepancy originated');
   });
 });
 

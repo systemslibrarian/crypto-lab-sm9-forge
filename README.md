@@ -30,10 +30,11 @@ inversion makes the identity hash **cancel** out of the verification equation, s
 passing check proves that extraction and verification agreed on a map, not that either
 of them used SM9's.
 
-**Security model.** Every private key in SM9 is derivable by the KGC from the identity
-alone, by design. There is no forward secrecy against the KGC and no way to opt out:
-the same two lines of clause 5.3 that define extraction define the escrow. Pane 4
-demonstrates both halves of that rather than describing them.
+**Security model.** The KGC uses the relevant master secret to derive a user's
+long-term private key from their identity and the function identifier. Pane 4 shows
+what this permits for signatures and public-key encryption. The separate key
+exchange also uses a fresh secret from each participant. The escrow exercise
+does not establish whether a passive observer can recover a past session key.
 
 **Not production cryptography — a teaching demo.** Everything runs in your browser.
 Key material is per-session and in memory; nothing is persisted and nothing leaves the
@@ -58,7 +59,7 @@ page.
 3. **The three protocols** — sign/verify against Annex A, key exchange against
    Annex B, and KEM/encryption against Annexes C and D, each beside its pinned vector
    with a byte-equality badge. Signing with the annex's pinned nonce is
-   byte-reproducible; a fresh nonce changes the signature and still verifies.
+   byte-reproducible; a newly sampled nonce normally changes the signature, which is verified separately.
 4. **What the KGC can do** — escrow as two separate powers: with `ke` it derives any
    identity's decryption key and reads the message, and with `ks` it derives any
    identity's signing key and produces a signature this page's own verifier accepts.
@@ -71,7 +72,8 @@ page.
 The five exhibits are **five gated steps**, not five panels on a page. A step unlocks
 when the step before it has produced a real result — not when its button was pressed,
 which is a different claim — so the SM3 layer is reproduced before a key is extracted,
-and a key exists before any protocol runs on it. Completed steps collapse to the one
+and extraction produces a result before the protocol worked examples run. Those
+examples use their own published inputs. Completed steps collapse to the one
 line they earned, with a control to reopen them, and a sticky rail carries anchors
 (`#step-sm3`, `#step-extract`, `#step-protocols`, `#step-kgc`, `#step-break`) so a
 presenter can jump to an act without scrolling through the audit trail.
@@ -165,14 +167,16 @@ Castle use `0x02` for key exchange and reach `SK = c5c13a8f…`. Both are intern
 consistent. The normative text pins no value at all — clause 5.3 says only that the
 KGC "selects a one-byte identifier hid and makes it public".
 
-**Two lines of Annex B are misprinted, in the Chinese original as well as the English.**
-Inside an otherwise-`0x03` example, two lines print the `hid` byte as `02`. They are
-typos, established three ways: the H1 digest printed beside each is byte-identical to
+**Two lines of the pinned Annex B example disagree with its computed values.**
+Inside an otherwise-`0x03` example, two lines print the `hid` byte as `02`. The
+inconsistency has three checks: the H1 digest printed beside each is byte-identical to
 the `0x03` digest printed in key extraction; `H1("Bob"‖0x02)` appears nowhere in the
 document; and taking the bytes literally makes the two sides **disagree**, while the
 annex itself prints `SK_A == SK_B`. Transcribing those lines literally will not
 reproduce `R_A`. **This does not establish why GmSSL chose `0x02`** — that is an
-inference nobody has confirmed, and GmSSL documents no reason.
+inference nobody has confirmed, and GmSSL documents no reason. The two editions have
+not been compared here, so the computations do not establish whether this discrepancy
+originated in the Chinese source or its translation.
 
 ## Real-World Usage
 
@@ -219,7 +223,7 @@ SM4 packages currently declare TypeScript 5 JavaScript-API peers, so that API
 stays installed side-by-side; `npm run check:typescript` guards both identities
 and strict native-compiler rejection controls without bypassing peer validation.
 
-**419 unit tests, 37 rendered-verdict claims tests, a 26-test independent cross-check
+**419 unit tests, 40 rendered-verdict claims tests, a 26-test independent cross-check
 and a 5-test geometry gate.** The accessibility gate scans the production build at
 1280px and 380px across 20 driven states each — the guided path a visitor actually
 walks, including the locked, collapsed and Full-evidence renderings — and blocks the

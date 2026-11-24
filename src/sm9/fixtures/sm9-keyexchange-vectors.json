@@ -165,7 +165,7 @@
     "holds": true,
     "leg_1": "the H1 VALUE printed beside each 02 input is byte-identical to the 0x03 image printed in key extraction, and SM3 is not constant",
     "leg_2": "taking the 02 bytes literally breaks the protocol (the two sides derive different keys), which the annex's own SK_A == SK_B forbids",
-    "leg_3": "the Chinese original carries the same two 02 bytes, so this is a source misprint rather than a translation slip; Annexes C and D print 03 throughout"
+    "leg_3": "The Chinese and English editions have not been compared here. The computed inconsistency in the pinned Annex B example does not establish whether it originated in the source or its translation; Annexes C and D print 03 throughout the pinned examples."
   },
   "annex_b_published": {
     "ke": {

@@ -226,9 +226,10 @@ describe("Annex B's two misprinted hid bytes", () => {
     expect(vectors.literal_reading_of_the_misprint.sides_agree).toBe(false);
   });
 
-  it('leg 3: the misprint is in the source, not in the translation', () => {
+  it('does not infer cross-edition provenance from the computed inconsistency', () => {
     expect(vectors.misprint_diagnosis.holds).toBe(true);
-    expect(vectors.misprint_diagnosis.leg_3).toContain('Chinese original');
+    expect(vectors.misprint_diagnosis.leg_3).toContain('have not been compared here');
+    expect(vectors.misprint_diagnosis.leg_3).toContain('does not establish whether it originated');
   });
 });
 

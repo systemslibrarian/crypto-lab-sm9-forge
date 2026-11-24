@@ -720,11 +720,10 @@ function buildDivergence(report: (performed: boolean) => void): Act {
 function misprintThirdLegNote(): HTMLElement {
   return note(
     [
-      'Two legs of the diagnosis are above: the digest printed beside each 02 input is the 0x03 image, '
-        + 'and SM3 is not a constant function. The third leg needs no digest at all — take the 02 bytes '
-        + 'literally, run the protocol, and see whether it works. The Chinese original carries the same '
-        + 'two bytes, so this is a source misprint rather than a translation slip, and Annexes C and D '
-        + 'print 03 throughout.',
+      'The digest comparison and literal-input experiment establish an inconsistency in the pinned '
+        + 'Annex B example. This lab has not compared the Chinese and English editions, so those '
+        + 'computations do not establish whether the discrepancy originated in the source or its '
+        + 'translation. Annexes C and D use 03 throughout the pinned examples.',
     ],
     false,
     'p5b-third-leg-note',

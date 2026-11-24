@@ -154,24 +154,24 @@ function signatureRows(
   h: bigint,
   S: { X: bigint; Y: bigint },
   label: string,
-  expected?: { h: string; S: string },
+  expected: { h: string; S: string },
 ): HTMLElement {
   const hex = signatureToHex({ h, S: { X: S.X, Y: S.Y, Z: 1n } });
   const rows: (HTMLElement | string)[][] = [
     [
       el('span', { text: 'h' }),
       hexBlock(hex.h, `p3a-${label}-h`),
-      expected === undefined ? el('span', { text: 'no pinned value for a fresh r' }) : hexBlock(expected.h),
-      expected === undefined
-        ? statusPill('info', 'differs from Annex A, as a fresh nonce must', `p3a-${label}-h-badge`)
+      hexBlock(expected.h),
+      label === 'fresh'
+        ? statusPill('info', hex.h === expected.h ? 'matches Annex A' : 'differs from Annex A', `p3a-${label}-h-badge`)
         : equality(hex.h === expected.h, 'byte-identical', 'differs', `p3a-${label}-h-badge`),
     ],
     [
       el('span', { text: 'S (uncompressed, 0x04 ‖ x ‖ y)' }),
       hexBlock(hex.S, `p3a-${label}-s`),
-      expected === undefined ? el('span', { text: 'no pinned value for a fresh r' }) : hexBlock(expected.S),
-      expected === undefined
-        ? statusPill('info', 'differs from Annex A, as a fresh nonce must', `p3a-${label}-s-badge`)
+      hexBlock(expected.S),
+      label === 'fresh'
+        ? statusPill('info', hex.S === expected.S ? 'matches Annex A' : 'differs from Annex A', `p3a-${label}-s-badge`)
         : equality(hex.S === expected.S, 'byte-identical', 'differs', `p3a-${label}-s-badge`),
     ],
   ];
@@ -204,14 +204,24 @@ function buildActA(host: ExhibitHost): ActA {
   const negatives = el('div', { testid: 'p3a-negatives' });
   const wrongH1 = el('div', { testid: 'p3a-wrongh1' });
 
+  let generation = 0;
+  function deferCurrent(work: () => void): void {
+    const current = generation;
+    defer(() => {
+      if (current === generation) work();
+    });
+  }
+
   runPinned.addEventListener('click', () => {
     replace(output, [statusPill('info', 'computing')]);
-    defer(() => {
+    deferCurrent(() => {
       const state = signerState();
       const result = sign(SIG_MESSAGE, state.dsA, state.Ppubs, { nonce: () => SIG_R });
       const verified = verify(SIG_MESSAGE, SIG_IDENTITY, result.signature, state.Ppubs, { hid: SIG_HID });
       const dsAHex = `${toFieldHex(state.dsA.X)}${toFieldHex(state.dsA.Y)}`;
       const annexDsA = `${SIG.dsA.x}${SIG.dsA.y}`;
+      const signatureHex = signatureToHex(result.signature);
+      const signatureMatchesAnnex = signatureHex.h === SIG.h && signatureHex.S === SIG.sig_S_uncompressed;
 
       replace(output, [
         kv(
@@ -243,12 +253,12 @@ function buildActA(host: ExhibitHost): ActA {
         ]),
       ]);
 
-      // Both halves, or neither. A signature this lab produced and then accepted
-      // proves only that it agrees with itself; the step is complete when the key
-      // it signed under is ALSO the one Annex A prints.
-      if (verified.accepted && dsAHex === annexDsA) {
+      // Self-verification, private-key equality and signature equality are
+      // separate conditions. A matching key does not establish that this run
+      // reproduced the annex's signature bytes.
+      if (verified.accepted && dsAHex === annexDsA && signatureMatchesAnnex) {
         host.onComplete(
-          'GM/T 0044.5 Annex A reproduced byte for byte on its pinned nonce, and clause 7.1 accepted '
+          'GM/T 0044.5 Annex A private key and signature reproduced byte for byte, and clause 7.1 accepted '
             + 'the signature it prints',
         );
       } else {
@@ -259,7 +269,7 @@ function buildActA(host: ExhibitHost): ActA {
 
   runFresh.addEventListener('click', () => {
     replace(freshOutput, [statusPill('info', 'computing')]);
-    defer(() => {
+    deferCurrent(() => {
       const state = signerState();
       const result = sign(SIG_MESSAGE, state.dsA, state.Ppubs, { nonce: randomNonce });
       const verified = verify(SIG_MESSAGE, SIG_IDENTITY, result.signature, state.Ppubs, { hid: SIG_HID });
@@ -267,11 +277,8 @@ function buildActA(host: ExhibitHost): ActA {
         note(
           [
             el('strong', { text: 'A fresh nonce, the same key, the same message. ' }),
-            'The signature below is not Annex A\'s and must not be: r is drawn from '
-              + 'crypto.getRandomValues by rejection sampling, so h and S change every time. What does '
-              + 'not change is that verification holds, because the verifier recovers w′ from S and h '
-              + 'rather than from r. The badges are marked INFO rather than green — differing from the '
-              + 'annex here is the correct outcome.',
+            'A new draw normally produces a different signature. The table compares each component '
+              + 'with Annex A, and the verifier independently checks the resulting signature.',
           ],
           false,
           'p3a-fresh-note',
@@ -284,7 +291,10 @@ function buildActA(host: ExhibitHost): ActA {
           ],
           'p3a-fresh-values',
         ),
-        signatureRows(result.signature.h, result.signature.S, 'fresh'),
+        signatureRows(result.signature.h, result.signature.S, 'fresh', {
+          h: SIG.h,
+          S: SIG.sig_S_uncompressed,
+        }),
         el('div', {}, [
           statusPill(
             verified.accepted ? 'ok' : 'bad',
@@ -298,7 +308,7 @@ function buildActA(host: ExhibitHost): ActA {
 
   runNegatives.addEventListener('click', () => {
     replace(negatives, [statusPill('info', 'computing')]);
-    defer(() => {
+    deferCurrent(() => {
       const state = signerState();
       const result = sign(SIG_MESSAGE, state.dsA, state.Ppubs, { nonce: () => SIG_R });
       const rows = NEGATIVE_CASES.map((testCase) => {
@@ -355,7 +365,7 @@ function buildActA(host: ExhibitHost): ActA {
 
   runWrongH1.addEventListener('click', () => {
     replace(wrongH1, [statusPill('info', 'computing')]);
-    defer(() => {
+    deferCurrent(() => {
       // A deliberately wrong identity-to-scalar map: the real H1 with one extra
       // domain byte in front. It is a perfectly good hash and it is not SM9's.
       const brokenH1: IdentityHash = (idWithHid) => H1(concatBytes(Uint8Array.of(0xff), idWithHid), N).h;
@@ -475,9 +485,9 @@ function buildActA(host: ExhibitHost): ActA {
       'The same key and message, a fresh nonce',
       [
         para(
-          'r never appears in the signature and never reaches the verifier, so a fresh nonce changes '
-            + 'every byte of the signature and none of the verdict. Differing from Annex A here is '
-            + 'CORRECT, which is why the badges below are INFO and not green.',
+          'r never appears in the signature and never reaches the verifier. A new draw normally '
+            + 'changes the signature, but it can repeat the pinned nonce. The INFO badges compare '
+            + 'the actual h and S bytes with Annex A; verification is a separate check.',
         ),
         controls([runFresh]),
         freshOutput,
@@ -499,8 +509,8 @@ function buildActA(host: ExhibitHost): ActA {
         ]),
         para(
           'Note that r never appears in the signature and never reaches the verifier. w′ is '
-            + 'reconstructed from S and h, which is why a fresh r changes the signature and not the '
-            + 'verdict — and why step 5 can recover the private key from two signatures that shared one.',
+            + 'reconstructed from S and h, so signatures made with different nonces can all verify. '
+            + 'Step 5 shows why two distinct messages signed with one nonce expose the private key.',
         ),
       ],
       'p3a-equations',
@@ -529,6 +539,7 @@ function buildActA(host: ExhibitHost): ActA {
   return {
     panel,
     reset: () => {
+      generation++;
       replace(output, [statusPill('pending', 'pending — not yet run')]);
       replace(freshOutput, [statusPill('pending', 'pending — not yet run')]);
       clear(negatives);
