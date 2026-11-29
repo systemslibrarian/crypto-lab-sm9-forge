@@ -200,7 +200,7 @@ function mirrorTable(): HTMLElement {
       + 'arithmetic is identical on both sides — only the groups swap.',
     [
       tableEl(
-        ['', 'Signature — GM/T 0044.2 clause 5.3', 'Encryption — GM/T 0044.3 clause 5.3'],
+        ['', 'Signature — GM/T 0044.2 clause 5.3', 'Encryption/KEM — GM/T 0044.4 clause 5.3'],
         [
           [
             el('span', { text: 'master public key' }),
@@ -310,7 +310,7 @@ export function buildPane2(host: ExhibitHost): Exhibit {
   const { root, body } = pane(
     'PANE 2',
     'Extraction — the inversion',
-    'GM/T 0044.2 clause 5.3 (signature keys) · GM/T 0044.3 clause 5.3 (encryption keys)',
+    'GM/T 0044.2 clause 5.3 (signature) · GM/T 0044.4 clause 5.3 (encryption/KEM)',
     'p2-pane',
   );
 
@@ -996,7 +996,7 @@ export function buildPane2(host: ExhibitHost): Exhibit {
             'p2-mirror-sign',
           ),
           box(
-            'Encryption — GM/T 0044.3 clause 5.3',
+            'Encryption/KEM — GM/T 0044.4 clause 5.3',
             [
               kv([
                 ['master private', el('span', { text: 'ke, held only by the KGC' })],

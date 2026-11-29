@@ -11,11 +11,11 @@
  * design. src/ui/lab.ts gates them in that order and explains why it gates
  * anything at all.
  *
- * WHY THE SECURITY NOTE IS A RANGE AND NOT A NUMBER. SM9's BN256 curve has two
- * published post-exTNFS estimates and they do not agree. Picking one and
- * printing it would be this page making a judgement it has no standing to make,
- * and a single number on a page like this is read as settled. Both are quoted,
- * both are attributed, and the page says outright that it does not choose.
+ * WHY THE SECURITY NOTE DOES NOT ASSIGN SM9 A RANGE. The cited 110-bit figure is
+ * family-level for BN curves with a 256-bit prime. The cited 100-bit calculation
+ * is for the different parameter u = -(2^62 + 2^55 + 1), not SM9's
+ * t = 0x600000000058f98a. Both remain useful context, but neither is a concrete
+ * evaluation of SM9's parameter.
  *
  * Note what is NOT carried across: crypto-lab-pairing-gate publishes a figure for
  * BLS12-381, which is a different curve with a different embedding degree. A
@@ -34,26 +34,26 @@ import { detailsEl, el, heading, note, pane, para, tableEl } from './ui/dom';
 const PAIRING_GATE = 'https://systemslibrarian.github.io/crypto-lab-pairing-gate/';
 
 /**
- * The security level of SM9's curve, as two published estimates rather than one
- * figure. Both quotations and both attributions come from the sources named
- * beside them; neither is this lab's own analysis and neither is averaged with
- * the other.
+ * Related post-exTNFS evidence, with the parameter scope kept attached to each
+ * figure. Neither paper concretely evaluates SM9's parameter, so this note does
+ * not turn the two numbers into an SM9 range.
  */
 function buildSecurityLevelNote(): HTMLElement {
   const { root, body } = pane(
     'NOTE',
-    'Security level — a range, with two attributions',
-    'Post-exTNFS estimates for a BN curve with a 256-bit prime',
+    'Security estimates — related BN-family evidence',
+    'Family-level and different-parameter analyses; neither is a concrete SM9 estimate',
     'security-note',
   );
 
   body.appendChild(
     para(
-      'SM9 is built on a BN curve with a 256-bit prime and embedding degree 12. Before 2016 a '
-        + 'parameter set like this one was routinely described as offering 128-bit security. The '
-        + 'extended tower number field sieve changed the cost of the finite-field discrete logarithm '
-        + 'in the target group, and the published re-estimates for this curve do not agree with each '
-        + 'other. Both are quoted below. This page does not pick one, and does not average them.',
+      'SM9 is built on a BN curve with a 256-bit prime and embedding degree 12, using '
+        + 't = 0x600000000058f98a. The extended tower number field sieve forced a reevaluation of '
+        + 'the old generic 128-bit label. Menezes–Sarkar–Singh give a family-level estimate for '
+        + '256-bit-prime BN curves. Barbulescu–Duquesne calculate a different BN instance, '
+        + 'u = −2^62 − 2^55 − 1. These figures provide related context; they are not two concrete '
+        + 'measurements of the SM9 parameter.',
     ),
   );
 
@@ -64,7 +64,7 @@ function buildSecurityLevelNote(): HTMLElement {
         [
           el('span', { text: '110 bits', testid: 'security-mss-figure' }),
           el('span', {
-            text: 'a conservative estimate … is 110 bits',
+            text: 'family-level conservative estimate for BN curves with a 256-bit prime',
             testid: 'security-mss-quote',
           }),
           el('span', {
@@ -76,29 +76,29 @@ function buildSecurityLevelNote(): HTMLElement {
         [
           el('span', { text: '100 bits', testid: 'security-bd-figure' }),
           el('span', {
-            text: 'in fact 100 bits — arguing that the more conservative estimate is not precise enough',
+            text: '99.69-bit calculation for u = −2^62 − 2^55 − 1 (not SM9\'s t)',
             testid: 'security-bd-quote',
           }),
           el('span', {
-            text: 'R. Barbulescu and S. Duquesne, "Updating Key Size Estimations for Pairings"',
+            text: 'R. Barbulescu and S. Duquesne, "Updating Key Size Estimations for Pairings", '
+              + 'IACR ePrint 2017/334, section 5.2',
             testid: 'security-bd-source',
           }),
         ],
       ],
       'security-table',
-      'The two published post-exTNFS estimates for this curve',
+      'Two related post-exTNFS figures, with their parameter scopes',
     ),
   );
 
   body.appendChild(
     note(
       [
-        el('strong', { text: 'Read it as a range. ' }),
-        'Two published analyses of the same curve, differing by ten bits, with one explicitly arguing '
-          + 'the other is imprecise. That is the honest state of the estimate, and the useful thing to '
-          + 'carry away is the shape of it: this curve is not a 128-bit parameter set, and the gap '
-          + 'between the two figures is smaller than the gap between either of them and what the curve '
-          + 'was assumed to offer before exTNFS.',
+        el('strong', { text: 'Do not read these as an SM9 range. ' }),
+        'The 110-bit statement is family-level, and the 100-bit worked estimate uses a different BN '
+          + 'parameter. Together they explain why a generic 128-bit label needs reevaluation; they do '
+          + 'not establish a concrete lower and upper bound for SM9. A concrete SM9 figure needs an '
+          + 'analysis that names and evaluates t = 0x600000000058f98a.',
       ],
       false,
       'security-range',
@@ -153,7 +153,8 @@ function buildEvidenceLimits(): HTMLElement {
     [
       para(
         'Everything on this page is computed in the browser and compared against values printed in '
-          + 'GM/T 0044.5 or produced by implementations sharing no code with this one. That is a real '
+          + 'historical GM/T 0044.5-2016 Annex A–D or produced by implementations sharing no code '
+          + 'with this one. That is a real '
           + 'standard of evidence and it has edges. These are the edges.',
       ),
       el('ul', { class: 'limits' }, [
@@ -238,8 +239,9 @@ const STEPS: StepSpec[] = [
     id: 'protocols',
     short: 'Protocols',
     action: 'sign, exchange and encrypt against the annexes',
-    unlocks: 'Locked until step 2 issues a key. All three protocols run on a key the KGC extracted, so '
-      + 'there is nothing for them to run on until one exists.',
+    unlocks: 'Locked until step 2 completes an extraction. That result unlocks the next lesson step; '
+      + 'the reproducible Annex A–D exercises then derive their own fixed 2016 fixture identities and '
+      + 'keys rather than consuming the learner\'s just-issued key.',
     build: buildPane3,
   },
   {

@@ -1049,8 +1049,10 @@ export function buildPane3(host: ExhibitHost): Exhibit {
 
   body.appendChild(
     para(
-      'Three mechanisms run off the two master key pairs of pane 2, each beside the worked example '
-        + 'GM/T 0044.5 prints for it. Every act compares its output against the annex\'s pinned bytes '
+      'Completing pane 2 unlocks these mechanisms, but the reproducible exercises below do not consume '
+        + 'the learner\'s just-issued identity key. Each act independently derives the fixed identity, '
+        + 'master key and user key from its historical GM/T 0044.5-2016 Annex A–D fixture, then compares '
+        + 'its output against the annex\'s pinned bytes '
         + 'rather than against itself, because a round trip this lab runs against its own code cannot '
         + 'tell a correct implementation from a consistently wrong one — which act (a) finishes by '
         + 'demonstrating.',

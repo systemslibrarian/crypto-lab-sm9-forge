@@ -1352,10 +1352,10 @@ test.describe('pane 5 (b) — the hid divergence', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The closing note — a range with two attributions, and no number of its own
+// The closing note — two scoped figures, neither promoted to an SM9 range
 // ---------------------------------------------------------------------------
 
-test('the security level is published as a range, both figures attributed, neither averaged', async ({ page }) => {
+test('the security figures retain their family and parameter scopes', async ({ page }) => {
   await openLab(page);
 
   const mss = intIn(await text(page, 'security-mss-figure'), /^(\d+) bits/);
@@ -1369,11 +1369,23 @@ test('the security level is published as a range, both figures attributed, neith
   }
 
   // No mean of the two is anywhere on the panel, and the page says outright
-  // that it does not choose between them.
+  // that they do not form a concrete SM9 range.
   const table = await text(page, 'security-table');
   expect(table).not.toContain(String((mss + bd) / 2));
-  expect(await text(page, 'security-range')).toMatch(/Read it as a range/);
+  expect(table).toContain('family-level');
+  expect(table).toContain('u = −2^62 − 2^55 − 1');
+  expect(await text(page, 'security-range')).toMatch(/Do not read these as an SM9 range/);
+  expect(await text(page, 'security-range')).toContain('t = 0x600000000058f98a');
   expect(await text(page, 'security-scope')).toMatch(/does not\s+transfer to BN256/);
+});
+
+test('the protocol gate, extraction citations, and historical vector edition stay explicit', async ({ page }) => {
+  await page.goto('./');
+  await expect(at(page, 'lock-protocols')).toContainText("rather than consuming the learner's just-issued key");
+  await at(page, 'lab-view-full').check();
+  await expect(at(page, 'p2-pane')).toContainText('GM/T 0044.4 clause 5.3 (encryption/KEM)');
+  await expect(at(page, 'p3-pane')).toContainText('historical GM/T 0044.5-2016 Annex A–D fixture');
+  await expect(page.locator('.cl-hero-sub')).toContainText('GM/T 0044.5-2016 vectors');
 });
 
 /**

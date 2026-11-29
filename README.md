@@ -1,10 +1,10 @@
 # SM9 Forge
 
-**GM/T 0044 · GB/T 38635 · ISO/IEC 14888-3 · ISO/IEC 18033-5**
+**GM/T 0044.5-2016 vectors · GM/T 0044-2025 · GB/T 38635 · ISO SM9**
 
 SM9 identity-based key extraction, digital signature, key exchange and public key
-encryption, run in the browser against the worked examples printed in the standard
-itself.
+encryption, run in the browser against the historical worked examples printed in
+GM/T 0044.5-2016.
 
 **Live demo:** https://systemslibrarian.github.io/crypto-lab-sm9-forge/
 
@@ -180,10 +180,15 @@ originated in the Chinese source or its translation.
 
 ## Real-World Usage
 
-SM9 is standardised domestically as GM/T 0044-2016 (five parts) and GB/T 38635-2020
-(two parts), both in force in different standards systems. Internationally, its
-signature is **ISO/IEC 14888-3:2018 clause 7.4, under the name "Chinese IBS"**, and its
-key encapsulation is **ISO/IEC 18033-5:2015/Amd 1:2021, "Amendment 1: SM9 mechanism"**,
+The vectors in this lab are historical **GM/T 0044.5-2016 Annex A–D** examples. State
+Cryptography Administration [Announcement 54](https://oscca.gov.cn/sca/xwdt/2026-01/05/content_1061311.shtml)
+replaced all five GM/T 0044-2016 industry-standard parts with **GM/T 0044.1–.5-2025**
+effective July 1, 2026 and withdrew the 2016 editions on that date. Separately, the
+national **GB/T 38635.1-2020** and **GB/T 38635.2-2020** series remains current; the
+[official Part 2 registry](https://std.samr.gov.cn/gb/search/gbDetailed?id=mNb7sUw2K28%3D&mode=p)
+also records an active revision project. Internationally, the signature is
+**ISO/IEC 14888-3:2018 clause 7.4, under the name "Chinese IBS"**, and the key
+encapsulation is **ISO/IEC 18033-5:2015/Amd 1:2021, "Amendment 1: SM9 mechanism"**,
 clause 9.4.
 
 ## How to Run Locally
@@ -223,7 +228,7 @@ SM4 packages currently declare TypeScript 5 JavaScript-API peers, so that API
 stays installed side-by-side; `npm run check:typescript` guards both identities
 and strict native-compiler rejection controls without bypassing peer validation.
 
-**419 unit tests, 40 rendered-verdict claims tests, a 26-test independent cross-check
+**419 unit tests, 41 rendered-verdict claims tests, a 26-test independent cross-check
 and a 5-test geometry gate.** The accessibility gate scans the production build at
 1280px and 380px across 20 driven states each — the guided path a visitor actually
 walks, including the locked, collapsed and Full-evidence renderings — and blocks the
@@ -236,7 +241,7 @@ diagrams passed the accessibility gate while rendering their labels at roughly f
 pixels on a phone: the contrast oracle measured them correctly, and contrast is not
 legibility. Both diagrams are HTML now, and the rule that caught them is a test.
 
-**Known-answer tests.** Every figure comes from GM/T 0044.5, fetched directly from
+**Known-answer tests.** Every published figure comes from historical GM/T 0044.5-2016, fetched directly from
 gmbz.org.cn (`md5 40cee7ca9ab2b885dee2158b2d4a12cc`) and pinned in
 `src/sm9/fixtures/`. Annex A signature 47/47 including all eight must-reject cases,
 Annex B key exchange 37/37, Annex C KEM 25/25, Annex D encryption 53/53 across both
@@ -309,12 +314,14 @@ SM9.
 
 ## Security level
 
-Post-exTNFS estimates for a BN curve with a 256-bit prime differ between published
-sources, and both are quoted here rather than averaged or picked between:
-Menezes, Sarkar and Singh give *"a conservative estimate … is 110 bits"*
-([ePrint 2016/1102](https://eprint.iacr.org/2016/1102), Remark 6); Barbulescu and
-Duquesne, arguing the former is not precise enough, give *"in fact 100 bits"*. Neither
-is this lab's own measurement.
+The cited post-exTNFS figures have different scopes and are **not** a concrete SM9
+range. Menezes, Sarkar and Singh give a family-level 110-bit conservative estimate for
+BN curves with a 256-bit prime ([ePrint 2016/1102](https://eprint.iacr.org/2016/1102),
+Remark 6). Barbulescu and Duquesne calculate 99.69 bits for the different BN parameter
+`u = −2^62 − 2^55 − 1` ([ePrint 2017/334](https://eprint.iacr.org/2017/334), section
+5.2), not SM9's `t = 0x600000000058f98a`. The figures explain why a generic pre-exTNFS
+128-bit label needs reevaluation; assigning SM9 a concrete level requires a source that
+evaluates SM9's actual parameter.
 
 ## License
 

@@ -72,7 +72,7 @@ export function buildPane4(host: ExhibitHost): Exhibit {
   const { root, body } = pane(
     'PANE 4',
     'What the KGC can do',
-    'GM/T 0044.2 clause 5.3 and GM/T 0044.3 clause 5.3 — the same two lines that define extraction',
+    'GM/T 0044.2 clause 5.3 and GM/T 0044.4 clause 5.3 — signature and encryption extraction',
     'p4-pane',
   );
 
@@ -355,7 +355,7 @@ export function buildPane4(host: ExhibitHost): Exhibit {
     note(
       [
         el('strong', { text: 'This is the design, not a flaw, and the standard does not hide it. ' }),
-        'GM/T 0044.2 clause 5.3 and GM/T 0044.3 clause 5.3 are the same two lines — t1 = H1(ID‖hid) + '
+        'GM/T 0044.2 clause 5.3 and GM/T 0044.4 clause 5.3 use the same two lines — t1 = H1(ID‖hid) + '
           + 'master, t2 = master · t1⁻¹ — and they are simultaneously the definition of key issuance and '
           + 'the definition of the escrow. There is no version of SM9 in which the KGC can issue keys '
           + 'and cannot also use them. The engineering question is never "how do we remove this?" but '

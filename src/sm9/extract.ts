@@ -1,7 +1,8 @@
 /**
  * SM9 key generation and key extraction — GM/T 0044.2 clause 5.3 (signature
- * master key and user signature key) and GM/T 0044.3 clause 5.3 (encryption
- * master key and user encryption key).
+ * master key and user signature key) and GM/T 0044.4 clause 5.3 (encryption/KEM
+ * master key and user encryption key). GM/T 0044.3 clause 5.3 defines the
+ * related extraction used by key exchange.
  *
  * Extraction is the whole point of identity-based cryptography and it is one
  * modular inversion wearing a hat, so this module returns the inversion STEP BY
@@ -13,7 +14,7 @@
  * one thing worth holding onto:
  *
  *   signature   (0044.2 clause 5.3)   Ppub-s = [ks]P2 in G2 ... ds_A = [t2]P1 in G1
- *   encryption  (0044.3 clause 5.3)   Ppub-e = [ke]P1 in G1 ... de_B = [t2]P2 in G2
+ *   encryption  (0044.4 clause 5.3)   Ppub-e = [ke]P1 in G1 ... de_B = [t2]P2 in G2
  *
  * The scalar arithmetic — t1 = H1 + ks, t2 = ks * t1^-1 — is identical on both
  * sides. Only the groups swap. Getting the groups the wrong way round produces a
@@ -137,7 +138,7 @@ export interface SignMasterKey {
   Ppubs: G2Point;
 }
 
-/** Encryption master key pair — GM/T 0044.3 clause 5.3. */
+/** Encryption/KEM master key pair — GM/T 0044.4 clause 5.3. */
 export interface EncryptMasterKey {
   /** Master encryption private key ke, held only by the KGC. */
   ke: bigint;
@@ -225,7 +226,7 @@ export function signMasterKeyPair(ks: bigint): SignMasterKey {
 }
 
 /**
- * Derive the encryption master public key. GM/T 0044.3 clause 5.3:
+ * Derive the encryption master public key. GM/T 0044.4 clause 5.3:
  * Ppub-e = [ke]P1 in G1 — the OTHER group from the signature side.
  */
 export function encryptMasterKeyPair(ke: bigint): EncryptMasterKey {
@@ -282,7 +283,7 @@ export function extractSignKey(
 }
 
 /**
- * Extract a user's encryption private key — GM/T 0044.3 clause 5.3.
+ * Extract a user's encryption private key — GM/T 0044.4 clause 5.3.
  *
  * de_B = [t2]P2 lands in G2, mirroring the signature side. The default hid is
  * 0x03, which is what GM/T 0044.5 Annexes B, C and D all declare.
