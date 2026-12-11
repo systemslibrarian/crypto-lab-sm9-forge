@@ -32,6 +32,7 @@ import type { StepSpec } from './ui/lab';
 import { detailsEl, el, heading, note, pane, para, tableEl } from './ui/dom';
 
 const PAIRING_GATE = 'https://systemslibrarian.github.io/crypto-lab-pairing-gate/';
+const EF_BN254_WARNING = 'https://blog.ethereum.org/2026/12/06/bn254-security-warning';
 
 /**
  * Related post-exTNFS evidence, with the parameter scope kept attached to each
@@ -121,6 +122,26 @@ function buildSecurityLevelNote(): HTMLElement {
       ],
       false,
       'security-scope',
+    ),
+  );
+
+  body.appendChild(
+    note(
+      [
+        el('strong', { text: 'BN254 is a different curve. ' }),
+        'On 6 December 2026 the Ethereum Foundation said BN254 (Ethereum\'s alt_bn128) should be '
+          + 'treated as insecure. SM9\'s BN256 curve is not BN254: it has a different seed and b = 5 '
+          + 'rather than 3, and the warning does not name it. That is not a statement that SM9\'s curve '
+          + 'is unaffected. Source: ',
+        el('a', {
+          text: 'Ethereum Foundation, BN254 security warning (6 December 2026)',
+          attrs: { href: EF_BN254_WARNING, target: '_blank', rel: 'noopener' },
+          testid: 'security-bn254-link',
+        }),
+        '.',
+      ],
+      false,
+      'security-bn254',
     ),
   );
 

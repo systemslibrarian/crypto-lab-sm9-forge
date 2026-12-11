@@ -1377,6 +1377,14 @@ test('the security figures retain their family and parameter scopes', async ({ p
   expect(await text(page, 'security-range')).toMatch(/Do not read these as an SM9 range/);
   expect(await text(page, 'security-range')).toContain('t = 0x600000000058f98a');
   expect(await text(page, 'security-scope')).toMatch(/does not\s+transfer to BN256/);
+  // The December 2026 BN254 warning is about a different curve, and the page
+  // says so without turning "not named" into "safe".
+  const bn254 = await text(page, 'security-bn254');
+  expect(bn254).toMatch(/SM9's BN256 curve is not BN254/);
+  expect(bn254).toContain('b = 5');
+  expect(bn254).toContain('the warning does not name it');
+  expect(bn254).toContain('not a statement that SM9\'s curve is unaffected');
+  await expect(at(page, 'security-bn254-link')).toHaveAttribute('href', 'https://blog.ethereum.org/2026/12/06/bn254-security-warning');
 });
 
 test('the protocol gate, extraction citations, and historical vector edition stay explicit', async ({ page }) => {

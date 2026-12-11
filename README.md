@@ -323,6 +323,12 @@ Remark 6). Barbulescu and Duquesne calculate 99.69 bits for the different BN par
 128-bit label needs reevaluation; assigning SM9 a concrete level requires a source that
 evaluates SM9's actual parameter.
 
+**BN254 is a different curve.** On 6 December 2026 the Ethereum Foundation said BN254
+(Ethereum's alt_bn128) should be treated as insecure
+([Ethereum Foundation, BN254 security warning](https://blog.ethereum.org/2026/12/06/bn254-security-warning)).
+SM9's BN256 curve is not BN254: it has a different seed and `b = 5` rather than 3, and
+the warning does not name it. That is not a statement that SM9's curve is unaffected.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
