@@ -156,6 +156,18 @@ function buildSecurityLevelNote(): HTMLElement {
     ),
   );
 
+  body.appendChild(heading('Further reading'));
+  body.appendChild(el('p', {}, [
+    el('a', {
+      text: 'Curve status · Dec 2026',
+      attrs: {
+        href: 'https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md',
+        target: '_blank', rel: 'noopener',
+      },
+    }),
+    ' — shared dated notice and source links.',
+  ]));
+
   return root;
 }
 

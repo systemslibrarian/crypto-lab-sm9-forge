@@ -329,6 +329,10 @@ evaluates SM9's actual parameter.
 SM9's BN256 curve is not BN254: it has a different seed and `b = 5` rather than 3, and
 the warning does not name it. That is not a statement that SM9's curve is unaffected.
 
+## Further reading
+
+- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
