@@ -329,7 +329,7 @@ evaluates SM9's actual parameter.
 SM9's BN256 curve is not BN254: it has a different seed and `b = 5` rather than 3, and
 the warning does not name it. That is not a statement that SM9's curve is unaffected.
 
-## Further reading
+## Curve status sources
 
 - [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
 
@@ -342,3 +342,14 @@ MIT — see [LICENSE](LICENSE).
 *One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
 
 *"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **SM9 general.** State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 1: General. GB/T 38635.1-2020, 2020. [Official publication](https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635). The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.
+- **SM9 algorithms.** State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020. [Official publication](https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635). The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

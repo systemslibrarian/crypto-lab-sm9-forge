@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run check:typescript && npm run test:maintenance && node node_modules/@typescript/native/bin/tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run check:typescript && npm run test:maintenance && node node_modules/@typescript/native/bin/tsc --noEmit && vite build",
     "check:typescript": "node --test test/tooling.node.mjs",
     "preview": "vite preview",
     "test": "vitest run && node --test test/csp.test.js test/tooling.node.mjs",
@@ -14,7 +14,9 @@
     "test:e2e": "playwright test --project=claims",
     "test:geometry": "playwright test --project=geometry",
     "test:oracle": "vitest run src/sm9/oracle.test.ts",
-    "test:maintenance": "node --test test/maintenance-controls.node.mjs"
+    "test:maintenance": "node --test test/maintenance-controls.node.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "@li0ard/sm3": "^0.1.1",

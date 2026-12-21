@@ -1,0 +1,47 @@
+{
+  "checkedUtc": "2026-12-21T15:07:59.432050+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [],
+  "otherReferences": [
+    {
+      "label": "SM9 general",
+      "citation": "State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 1: General. GB/T 38635.1-2020, 2020.",
+      "doi": null,
+      "catalogId": null,
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635",
+      "linkLabel": "Official publication",
+      "noDoiReason": "The selected official publication entry displays no DOI; its published identifier and URL are retained.",
+      "note": "The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.",
+      "title": "Information security technology—Identity-based cryptographic algorithm SM9—Part 1: General",
+      "authors": [
+        "State Administration for Market Regulation",
+        "Standardization Administration of China"
+      ],
+      "year": 2020,
+      "identifier": "GB/T 38635.1-2020",
+      "date": "2020-04-28",
+      "catalogSearchNote": "No standard-number match returned in either bounded half of the catalog; identity unresolved."
+    },
+    {
+      "label": "SM9 algorithms",
+      "citation": "State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020.",
+      "doi": null,
+      "catalogId": null,
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635",
+      "linkLabel": "Official publication",
+      "noDoiReason": "The selected official publication entry displays no DOI; its published identifier and URL are retained.",
+      "note": "The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.",
+      "title": "Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms",
+      "authors": [
+        "State Administration for Market Regulation",
+        "Standardization Administration of China"
+      ],
+      "year": 2020,
+      "identifier": "GB/T 38635.2-2020",
+      "date": "2020-04-28",
+      "catalogSearchNote": "No standard-number match returned in either bounded half of the catalog; identity unresolved."
+    }
+  ]
+}
