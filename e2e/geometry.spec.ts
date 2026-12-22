@@ -226,3 +226,48 @@ test('no scaled vector text anywhere, at any width', async ({ page }) => {
   );
   expect(scaled, `vector text is being scaled down: ${JSON.stringify(scaled)}`).toEqual([]);
 });
+
+/**
+ * The Challenge panel (src/student-challenge.ts) is drawn only when a reader comes near it or
+ * follows a Challenge link, which keeps the landing page inside the height budgets above. The
+ * text-size test above never reaches the bottom of the page, so it does not see the panel. This
+ * block draws it, runs one batch so that the results and the last game are on screen, opens every
+ * folded part, and holds every text run to the same 12px floor.
+ */
+test.describe('the Challenge panel', () => {
+  test('is not drawn on the landing page, and is drawn when the reader reaches it', async ({ page }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('./', { waitUntil: 'load' });
+    await expect(page.locator('#challenge')).toBeEmpty();
+    await page.locator('#challenge').scrollIntoViewIfNeeded();
+    await expect(page.locator('#challenge h2').first()).toHaveText('Challenge');
+    await expect(page.locator('#student-run')).toBeVisible();
+  });
+
+  for (const viewport of [DESKTOP, PHONE]) {
+    test(`${viewport.width}px, the panel drawn with a finished batch and every part open`, async ({ page }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize(viewport);
+      await page.goto('./#challenge', { waitUntil: 'load' });
+      // Opened one at a time: the list of closed parts shrinks with every click.
+      const shut = page.locator('#challenge details:not([open]) > summary:visible');
+      const openAll = async (): Promise<void> => {
+        for (let left = 20; left > 0 && (await shut.count()) > 0; left -= 1) await shut.first().click();
+      };
+      await openAll();
+      await page.locator('#student-load-worked').click();
+      await page.locator('#student-run').click();
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+      await openAll();
+      await expect(shut).toHaveCount(0);
+
+      const { tooSmall, measured } = await auditTextSize(page);
+      expect(measured, 'the size oracle measured almost nothing').toBeGreaterThan(150);
+      expect(
+        tooSmall,
+        `text below the 12 CSS pixel floor at ${viewport.width}px:\n`
+          + tooSmall.map((t) => `  ${t.what} painted ${t.size}px (declared ${t.declared}px): "${t.text}"`).join('\n'),
+      ).toEqual([]);
+    });
+  }
+});

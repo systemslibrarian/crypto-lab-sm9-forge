@@ -1,0 +1,30 @@
+{
+  "source": "GM/T 0044.5-2016 Annex A (published): ks, ID 'Alice', hid 01, ds_A, the nonce r, w = g^r and the signature of 'Chinese IBS standard', as pinned in src/sm9/fixtures/annexA-fixture.json. The game signatures reuse that r, so their w is the published w.",
+  "computed_with": "OpenSSL 3.0.13 SM3 through Python hashlib.new('sm3') for H2, and the affine addition and doubling formulas for y^2 = x^3 + 5 mod q in a 60-line script. Neither the lab's code nor the kit's code was used.",
+  "N": "b640000002a3a6f1d603ab4ff58ec74449f2934b18ea8beee56ee19cd69ecf25",
+  "q": "b640000002a3a6f1d603ab4ff58ec74521f2934b1a7aeedbe56f9b27e351457d",
+  "ks": "000130e78459d78545cb54c587e02cf480ce0b66340f319f348a1d5b1f2dc5f4",
+  "identity": "Alice",
+  "hid": 1,
+  "signer_key": "04a5702f05cf1315305e2d6eb64b0deb923db1a0bcf0caff90523ac8754aa6982078559a844411f9825c109f5ee3f52d720dd01785392a727bb1556952b2b013d3",
+  "nonce": "00033c8616b06704813203dfd00965022ed15975c662337aed648835dc4b1cbe",
+  "annex": {
+    "message": "Chinese IBS standard",
+    "h": "823c4b21e4bd2dfe1ed92c606653e996668563152fc33f55d7bfbb9bd9705adb",
+    "S": "0473bf96923ce58b6ad0e13e9643a406d8eb98417c50ef1b29cef9adb48b6d598c856712f1c2e0968ab7769f42a99586aed139d5b8b3e15891827cc2aced9baa05",
+    "signature": "823c4b21e4bd2dfe1ed92c606653e996668563152fc33f55d7bfbb9bd9705adb0473bf96923ce58b6ad0e13e9643a406d8eb98417c50ef1b29cef9adb48b6d598c856712f1c2e0968ab7769f42a99586aed139d5b8b3e15891827cc2aced9baa05"
+  },
+  "message_1": "Release the build at 09:00.",
+  "message_2": "Release the build at 17:00.",
+  "target": "Grant the deploy key to the bearer of this note.",
+  "signature_1": "475fde1703c509e1869d03eda52cc6c394d12647b6e4a5b53eea3ebcd91cd291043748b1dab531fcbbe992b56dd767571bb51c4c0ab0be8eca1a468b69e87e829db3937ea97010d7d4c0e85c19974b561f2a3965ff5b15bd18dd4f3596f0466722",
+  "signature_2": "5cf138b1bef07efe6a9e0d35cf262ead843feb180f8f9b184ba4c32c49491b980489f6446cebe258f019f5b05053a971524f499544fcc8169b4fb1ad236a7f3607846d7f6cf82ed5d4277f45d01322759f06d227ccd25ce30ec23f64a6b01909a8",
+  "minus_S2": "0489f6446cebe258f019f5b05053a971524f499544fcc8169b4fb1ad236a7f360731d280930a74d11dae84657fe26c51a61b206b7e481e0bcd2330368133383bd5",
+  "s_difference": "04a6ac37654e28e51ddbae4a9a9f8da8284f0ab8ed524e1607084fdd03bdf9f0a09db84bf3dcef26090f7411d1b1ec25c7c335684e9202529569c1f996b4a3da95",
+  "inverse_of_h2_minus_h1": "1818b802d497ac2b752d2cb19af5db6d7ed5e21641fe32bb1714d4014dab2a1d",
+  "forge_nonce": "00033c8616b06704813203dfd00965022ed15975c662337aed648835dc4b1cbe",
+  "forged_h": "130aa82231bb5b5deced70270368209f26ae7a33dd300059e4fdaf889cfb4b93",
+  "forged_signature": "130aa82231bb5b5deced70270368209f26ae7a33dd300059e4fdaf889cfb4b93040a3354975653c6d2349f061b7e0068fad9a9df64a3314e8e64a8e7f4f39348853217ed3376048bb5edbababb7de2165382e72acea7ff6b0a18271fe841e2cc4d",
+  "forged_signature_negated_S": "130aa82231bb5b5deced70270368209f26ae7a33dd300059e4fdaf889cfb4b93040a3354975653c6d2349f061b7e0068fad9a9df64a3314e8e64a8e7f4f3934885842812cc8c9f1b3be848f09477acb0f19f0b687c727b83d1cd487b3fa16e7930",
+  "control_signature": "130aa82231bb5b5deced70270368209f26ae7a33dd300059e4fdaf889cfb4b93041ca50a8be7e5072981b726331caa79d4155263b2174a792e794b32bf371a02cf6b35e0e1539298c8d7800ec0116c9d0c5351758733b9139c4aa90b3e23aadfd8"
+}

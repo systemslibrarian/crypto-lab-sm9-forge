@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SJM30eGz+7CFmvonsriFRY0Sbg3r5a6QNqk8k6+zer8='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'" />
 <script>
   // Dark is the only theme. Pin it before first paint, and overwrite any
   // 'light' a visitor stored back when the header carried a theme toggle.
@@ -41,12 +41,14 @@
       <p class="cl-hero-why-text">When your name is your public key, somebody has to mint the private one. SM9 gives that authority two master keys rather than one, so it can both read your mail and sign in your name — and the arithmetic that makes this convenient also means a passing signature check proves the two sides agreed, not that either followed the standard.</p>
     </aside>
   </header>
+  <aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
 
   <p class="cl-scope-note">Not production cryptography — a teaching demo. Everything runs in your browser; nothing is stored and nothing leaves the page.</p>
 
   <div id="panes"></div>
 </main>
 
+<section id="challenge" class="challenge-shell" aria-label="Challenge"></section>
 <!-- BEGIN GENERATED FURTHER READING -->
 
 <section id="further-reading" aria-labelledby="further-reading-title">

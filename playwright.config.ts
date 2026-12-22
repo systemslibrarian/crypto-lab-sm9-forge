@@ -28,7 +28,7 @@ export default defineConfig({
     colorScheme: 'dark',
   },
   projects: [
-    { name: 'claims', testMatch: /claims\.spec\.ts/ },
+    { name: 'claims', testMatch: /(claims|challenge)\.spec\.ts/ },
     { name: 'a11y', testMatch: /a11y\.spec\.ts/ },
     { name: 'geometry', testMatch: /geometry\.spec\.ts/ },
   ],

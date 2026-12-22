@@ -1,0 +1,352 @@
+{
+  "recordedAt": "2026-12-22T20:30:00.718Z",
+  "testFile": "src/challenge/sm9-forgery.test.ts",
+  "sourceSha256": "d52a0171412a5c8e2a5ad153633d05326fec44dcc71c47cfd3f3841aa35e652c",
+  "baselineArtifactSha256": "a23757956cf518470b7b30556c165d842602c4353cd3979587c7d141649ea131",
+  "restoredArtifactSha256": "a23757956cf518470b7b30556c165d842602c4353cd3979587c7d141649ea131",
+  "mutations": [
+    {
+      "name": "any message counts as the target",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "8e83d1b9f120e3c95878a118db17bcb28e7aad3168bb0430aa837ba05a9db8ee",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "the target is dropped from the win",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "54bd7b9517782f2918b90d48a2846127fd0d558365b6418fc9362eaccbecf2fc",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "the verifier is dropped from the win",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "fa05909d6e9c8d65863ef5c18022c1738aa78a4c9c27d798368255a4812e1b84",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "the verifier checks Alice at another hid",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "ec708acfc6819c216509f8631cdb2631fdee4c7303ddd4cbe75c05b2b31ddeb2",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "the verifier checks another identity",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "bae0ca278da8e65dabf49e03b828aad2a13b49569272ea39de91f225d733b612",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "x of S is read one byte too early",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "d793ed3d71c2d578c7a18fa6d28208f92f29aafbca61f0427d3695de6217078e",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "h is read from the wrong bytes",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "d8835d80e2bbcd4a824f7620e9253fa7e0c0a86a2f1fe1b458f61ae8a8f40900",
+      "failedTest": "needs the target message and an accepted signature, each on its own"
+    },
+    {
+      "name": "every game has the same master key",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "19231f428afeaf93801a9b3c14df913531e89448cf879228941ef9a7c8dab6c9",
+      "failedTest": "draws a new master key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "every game has the same nonce",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "b5b4e0f4bd1b2af0fb37e45eae9f089d0477bc9ac93a4b9303bb380ab07d57e9",
+      "failedTest": "draws a new master key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "the normal signer also reuses the nonce",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "fa1677e118a8fa556b4403cf9ef8f9299d3b63040cfaf9b69c52789c3e0b9d27",
+      "failedTest": "is won by the recovery in fresh games, and never without the division or against fresh nonces"
+    },
+    {
+      "name": "the broken signer draws fresh nonces",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "a2a75a5421087fc6a0419fb871953cce7dd4a03045f72ce8619ad7b8f18ee4be",
+      "failedTest": "is won by the recovery in fresh games, and never without the division or against fresh nonces"
+    },
+    {
+      "name": "the signers are swapped",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "b0fd76e1bb9b1c52de8d04c3aa520ca1ba2c04b1a569dccbdb1223f2c690df6f",
+      "failedTest": "is won by the recovery in fresh games, and never without the division or against fresh nonces"
+    },
+    {
+      "name": "every pair counts as one nonce",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "353ad45f32f0695331d8b9d11d3d8c4b8612b50941e0e84f53a5ae94be1d6837",
+      "failedTest": "draws a new master key and new nonces for every game, and only the broken signer repeats a nonce"
+    },
+    {
+      "name": "the second message is signed twice",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "bbcbb9fe27cc80f4dcad3db4f0b477cb4c670a63329313a391337c197d8be603",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "info() names another target",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "9ce9785defb705774238440c3a35cdaf385284afca9dc8a5b9a841bced6d67dc",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "info() also shows the nonce",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "a403b6ef45e3d34840f093bba220f222fd6af6c3ddd101b3bb41849477a3acf2",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "info() swaps the two signatures",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "a730d9100ddd003865a04e368ce42a7d84f5e8cf9b065c321cb7e4ea882124a5",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "info() shows the first message twice",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "1ed9961df3d0f99a6f8e29be769758b610da7fd80b58b0db3dcc7e60beeba31b",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "info() names another signer",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "87a6bb5a2923234a1a20c7fd7522b08246f52be1c2675a2876f6185c0011dcc4",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "the target message is another one",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "35551b522d9c4524bbabd6d8327c2173a19b06d3695f9c2b6ac275681434de47",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "more calls than the page says",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "f0a2550764495a1a5ecdbefcc82f438995c4d3b083a24061f2943b7fe9bcade0",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "longer messages than the page says",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "a7e5bb16c53a19dfa6ee796ab28138008751c18210604aea1c01a6cabb4c8558",
+      "failedTest": "pins the call limit, the sizes, the three messages and what info() discloses"
+    },
+    {
+      "name": "g1_add adds the first point to itself",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "d3431fb93f96706b4c53039eb8c5f7771d7703de699f14619a92953392b01195",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "g1_mul multiplies by k + 1",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "5c623cc743e5c8f43723747e108c960815a6e10c04fb623444709f3c89e2fc84",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "compute_h leaves out the message",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "f8e6c7c1dc2aa1318c642cd2727e2f3cccf08357452896dbf19322e9e9c6d39f",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "compute_h uses r + 1",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "1e82314c68106100b045523272899bd0a8724c6b8db4279e71fb16795566c301",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "compute_h uses another master key",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "033e245aa417239b1919956563bbfd3594123b9a9c6e38f13448ebb1cdf26b7f",
+      "failedTest": "reproduces the published signature and the independent fixture with the lab’s own signer"
+    },
+    {
+      "name": "one call more is allowed",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "599842138af4b666bee84bc5eee92a9d5ffb1d21b74b52c7ac995e4f9f077439",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "messages may be one byte longer",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "72ff05509c324567175789f6527cb0089bc8b11ea816fb460c12f5db8393b510",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "text is not named as text",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "05b0c2e44446172ae1e90248d78770aed9c3ee1603df46952f3eda67d81e93fd",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "info() takes an argument",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "b1035719f1d12e1f6636bc9f7525cd854c9fefd1ef3bcebf88ee29d6cd9dccba",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a helper takes three values",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "3ee8701ee4253262ec50fc5fb1fab512e68f4b2dd58cd09d7a3d856438f6d6f4",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "points of any length are read",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "4fa4bede68d6b7b52becb1cdd28d820b847fe3a0b563ab100d337f3c36451e98",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "points need no 04 in front",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "f98f4644975ba0645864cd0b73cbe00c03f3453968c7394cc8ea8d760246947d",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "x may equal q",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "722d0bb441e0acb898a41b57f0554948d1a31434d0b35cd1701d7e6601d54c9d",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "y may be q or more",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "20f09d1f17b538eb887b2bde30714c25cb3a2da39badb70744f27481357113b6",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the helpers take points off the curve",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "6bc03f6c26767b92a2e78c261a4caa797bcdd29a9943ce90a78fb61ae814bdf1",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the point at infinity is returned",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "b807a02aa06b98a11f23b5d37f8323674dd8ccf3316a8cba2df1a0677a7a7d43",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a number may have 31 bytes",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "19b3f1c910651d87083e57d655f7dca2f9439585e47be865365147c1f3366020",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "k may be 0",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "8fdc8dcc97efc31607c78b17787e006ddb316bac1e2b4bca63a08ee0d7a01790",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "k may be N",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "135ea3b513f99b603e2018fa57810b1cdb638d7dba9890b3093fb5f07a02e4fb",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the answer may carry more fields",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "ccbb8c03c95f63451d98b7ac4f33d9276492bee73224ccef19d0db25e02f99c4",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the returned message may be text",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "b22d27c8c17588b13a42a48ea32749a85c80ec801003433193d99de741651a26",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "the returned message may be long",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "916837c6b13cb9d436cb80f67880bcb5c704274541f17316b82b9c4055203382",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "signatures may be longer",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "9d3c96988273b2c531e6244c90b41006fcba5b945b58c7bbcb5cd13278b1fabe",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "S in the answer is not checked",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "10eee3bffbab8949d1884ad9e0691f517ba30b5b08867689272f6be0aad61143",
+      "failedTest": "stops the game on a wrong return type, a wrong argument or too many calls"
+    },
+    {
+      "name": "a negated key is never recognised",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "981776f2945a4af8a8e42440c2901582f960ef23ce77a7cda68647ad907b0214",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a wrong message is explained as a refusal",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "6045624db25852d85e55eb11948f7289e7bf42a6920325a644c2235b941d69bc",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "Alice’s own signature on another message is not named as hers",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "10843c6c06f6d41babba4f58ca8d4948392c2742829303a6b85af57a0d03b9d7",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the negated S is not negated",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "5f819de0e8b5ed68a7e4f8b2dcf251ce7ad3ea2481d876522cd88b4ccb45eb46",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "an h out of range is explained as a mismatch",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "684d9d0ef33ee3dc36a1a5115d56d53b5f186edbd2cb2cc60342ebb427b60720",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "a point off the curve is explained as a mismatch",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "ecf0f302295aa41b7c0afa25d6e4498aedd52bdefe82b12bf61cb16cfc64ef6d",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the fresh signer is explained as the broken one",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "03799805243ed536a573995954b6e9f23783be60c269d290c1ad39600741681c",
+      "failedTest": "names the first thing that went wrong in plain words"
+    },
+    {
+      "name": "the record hides which signer was used",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "4bee3c54645808c540a851e67f6e4da149d2c627e53d9e2471d436528a573b2d",
+      "failedTest": "records the answer, both conditions and Alice’s key after the game"
+    },
+    {
+      "name": "the record always says accept",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "99bc0b2acaa061279d375dc22c330ec0d8133029de368b787ea965e4700fe463",
+      "failedTest": "records the answer, both conditions and Alice’s key after the game"
+    },
+    {
+      "name": "the record shows a signature as the key",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "e069c0fe34fc1f92cf5fc7001c0c66ecd972bf002de0bc68545ba27c17934e88",
+      "failedTest": "records the answer, both conditions and Alice’s key after the game"
+    },
+    {
+      "name": "the record always says target",
+      "file": "src/challenge/sm9-forgery.ts",
+      "artifactSha256": "5e06579635f1348bce20692b14daff074c83af94f2f53b82b493d4098e9b6d27",
+      "failedTest": "records the answer, both conditions and Alice’s key after the game"
+    }
+  ],
+  "allKilled": true
+}

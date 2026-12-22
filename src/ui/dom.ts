@@ -1,8 +1,9 @@
 /**
  * Shared DOM helpers for the five exhibits.
  *
- * WHY THESE EXIST RATHER THAN innerHTML. The page ships a strict CSP with
- * `style-src 'self'` and no `'unsafe-inline'`, so an inline `style` attribute or
+ * WHY THESE EXIST RATHER THAN innerHTML. The page's CSP has `style-src 'self'`
+ * with no `'unsafe-inline'` for styles (script-src allows inline scripts since the
+ * Python Challenge; style-src does not), so an inline `style` attribute or
  * an injected `<style>` element is refused by the browser with no visible error
  * — the pane simply renders unstyled and nothing says why. Building every node
  * through these helpers means no string of markup is ever assembled, so there is

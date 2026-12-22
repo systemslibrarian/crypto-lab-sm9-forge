@@ -36,6 +36,11 @@ what this permits for signatures and public-key encryption. The separate key
 exchange also uses a fresh secret from each participant. The escrow exercise
 does not establish whether a passive observer can recover a past session key.
 
+**Challenge.** After the five exhibits, a Python Challenge asks you to write the
+reused-nonce attack yourself: recover Alice's signing key from two of her signatures and
+sign a message she never signed, then watch the same program fail against a signer that
+draws a fresh nonce for every signature.
+
 **Not production cryptography — a teaching demo.** Everything runs in your browser.
 Key material is per-session and in memory; nothing is persisted and nothing leaves the
 page.
@@ -66,6 +71,9 @@ page.
 5. **The break, and the divergence** — a reused nonce recovers the private key and
    forges with it, and Annex B runs at both `hid` values from one master key, reaching
    two different session keys that are labelled by source rather than ranked.
+6. **Challenge** — write the reused-nonce key recovery yourself in Python and measure it
+   against fresh games; see [Challenge](#challenge-recover-alices-key-from-a-reused-nonce-then-forge)
+   below.
 
 ## How the Lab Is Sequenced
 
@@ -120,6 +128,64 @@ beside it, so it cannot disagree with what the page claimed.
   operational controls. No constant-time guarantees are claimed or tested, key
   material lives in ordinary JavaScript memory, and the nonce-reuse path exists
   precisely to break the scheme.
+
+## Challenge: Recover Alice's Key from a Reused Nonce, then Forge
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-sm9-forge/#challenge) lets
+students write and run Python in the page. It is the natural next step after step 5: there the
+page recovers the key for you, here you write the recovery. Level: advanced.
+
+| Exercise | The signer | What the program receives | What it must return |
+| --- | --- | --- | --- |
+| Reused nonce | deliberately broken: one nonce `r` for both messages | two messages by Alice, their two signatures and a third message | the third message and a 97-byte signature on it |
+| Fresh nonces | this lab's normal `sign()`: a new random nonce for each signature | the same | the same |
+
+The program is `def forge(oracle) -> tuple[bytes, bytes]:` and returns `message, signature`. A
+signature is `h` as 32 bytes, then `S` as 65 bytes (`04`, `x`, `y`). `oracle.info()` gives the
+public values. Three free helpers call the lab's own code for what Python's standard library
+cannot do: `g1_add(P, Q)` adds two points of G1, `g1_mul(k, P)` multiplies a point by a number
+from 1 to N − 1, and `compute_h(message, r)` returns `h = H2(message ‖ g^r)`, the signing step
+that needs the pairing (`g = e(P1, Ppub-s)`). One game allows 16 calls in total, and a message may
+have at most 1,024 bytes.
+
+Every game makes a new master signature key, a new signing key `ds_A` for Alice and new nonces,
+all with `crypto.getRandomValues`. A game is won only when both of these are true:
+
+1. The returned message is exactly the message to forge.
+2. This lab's verifier, `verify()` in `src/sm9/sign.ts` (GM/T 0044.2 clause 7.1), accepts the
+   signature for Alice at `hid = 0x01` under that game's master public key.
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval.
+The worked solution computes `S1 − S2 = [h2 − h1]ds_A`, multiplies by the inverse of `h2 − h1`
+mod N and signs the target with the recovered point: it wins every game of the first exercise.
+The starter, which returns Alice's real first signature with the target message, wins none, and
+neither does the control, the solution without the division. Against fresh nonces the same
+solution wins none, because `S1 − S2` then still carries the two unknown nonces. An exception, a
+wrong return type, a broken rule or a timeout stops the run as an error and is never counted as a
+win. The result is about the two signers in this lab, not about any real SM9 software.
+
+The rules of the game are in `src/challenge/sm9-forgery.ts`, and the signer, the verifier, the
+extraction and the pairing are the ones the exhibits use. Python runs in the browser with Pyodide,
+which is served from this site and is loaded only after the first run. The panel itself is drawn
+when a reader scrolls near it or follows a Challenge link, so the landing page stays inside the
+geometry gate's height budget; the gate measures the drawn panel's text separately.
+
+**The page's security policy changed for the Challenge.** This page's Content Security Policy
+(the browser's list of what the page may load and run) was stricter before the Challenge: it ran
+only scripts that the page named in advance. Now it also runs scripts written inside the page,
+WebAssembly and background workers, so that your Python can run in this page. It still blocks
+scripts, styles, images and data from every other site, and it still blocks `eval()`, which runs a
+piece of text as JavaScript code. In policy terms:
+`script-src` is now `'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:` (it was `'self'` plus the
+sha256 hash of the theme pin, and a hash would make the browser ignore `'unsafe-inline'`), and
+`worker-src 'self' blob:` is new. `connect-src` is still `'self'`, and every other directive is
+unchanged. `test/csp.test.js` pins the whole policy and fails on any other host, a wildcard or
+`'unsafe-eval'`.
+
+**Python kit.** The panel links to `sm9-forge-python-kit.zip`, which plays the same games on your
+own computer with a small pure-Python SM9 (checked against the GM/T 0044.5 Annex A signature). It
+needs Python 3.10 or newer and nothing else. Its source is in [`python/`](python/), with its own
+[README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -198,10 +264,14 @@ npm ci
 npm run dev
 ```
 
-`npm test` runs the unit suite, the known-answer tests and the CSP hash guard.
-`npm run test:oracle` runs the independent cross-check. `npm run test:e2e` runs the
-claims suite, `npm run test:a11y` the accessibility gate and `npm run test:geometry`
-the visual-quality gate; all three need `npx playwright install chromium` first.
+`npm test` runs the Python kit's tests, the unit suite, the known-answer tests and the
+CSP guard (`test/csp.test.js`, which pins the page's Content-Security-Policy directive by
+directive). `npm run test:oracle` runs the independent cross-check. `npm run test:e2e`
+runs the claims suite and the Challenge's browser tests, `npm run test:a11y` the
+accessibility gate and `npm run test:geometry` the visual-quality gate; all three need
+`npx playwright install chromium` first. `npm run test:challenge-mutations` applies 57
+deliberate mistakes to the Challenge's game, one at a time, and requires a test to fail
+for each.
 
 The browser gates build first and serve the production build on **port 4711**, which is
 this lab's own rather than Vite's default 4173. That is not a preference: several labs
@@ -228,10 +298,14 @@ SM4 packages currently declare TypeScript 5 JavaScript-API peers, so that API
 stays installed side-by-side; `npm run check:typescript` guards both identities
 and strict native-compiler rejection controls without bypassing peer validation.
 
-**419 unit tests, 41 rendered-verdict claims tests, a 26-test independent cross-check
-and a 5-test geometry gate.** The accessibility gate scans the production build at
-1280px and 380px across 20 driven states each — the guided path a visitor actually
-walks, including the locked, collapsed and Full-evidence renderings — and blocks the
+**427 unit tests (8 of them for the Challenge's game), 41 rendered-verdict claims tests,
+14 Challenge browser tests, 13 Python kit tests, a 7-test CSP guard, a 26-test independent
+cross-check and an 8-test geometry gate.** `npm run test:challenge-mutations` adds 57
+deliberate mistakes in the Challenge's game, each of which a named test must catch. The
+accessibility gate scans the production build at 1280px and 380px across 22 driven states
+each — the guided path a visitor actually walks, including the locked, collapsed and
+Full-evidence renderings, a finished Challenge batch and a Challenge run stopped by an
+error — and blocks the
 deploy on any WCAG 2.1 A/AA violation.
 
 **The geometry gate is the one axe cannot run.** It measures the landing page's height,

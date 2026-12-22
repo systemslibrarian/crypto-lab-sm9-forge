@@ -28,6 +28,7 @@ import { buildPane3 } from './ui/pane3-protocols';
 import { buildPane4 } from './ui/pane4-escrow';
 import { buildPane5 } from './ui/pane5-break';
 import { buildLab } from './ui/lab';
+import { mountSm9ForgeChallenge } from './student-challenge';
 import type { StepSpec } from './ui/lab';
 import { detailsEl, el, heading, note, pane, para, tableEl } from './ui/dom';
 
@@ -302,3 +303,43 @@ if (host === null) {
 }
 
 host.appendChild(buildLab(STEPS, buildEvidenceLimits(), buildSecurityLevelNote()));
+
+const challenge = document.getElementById('challenge');
+if (challenge !== null) {
+  // The Challenge panel is about 3,000px tall on a desktop and 5,000px on a phone, and the
+  // geometry gate (e2e/geometry.spec.ts) holds the landing page to 5,000px and 8,000px. So the
+  // panel is drawn when the reader comes within 600px of it, or at once for a Challenge or share
+  // link, and never before. It is drawn only once, so a student's program is never thrown away.
+  let mounted = false;
+  let observer: IntersectionObserver | null = null;
+  const mount = (): void => {
+    if (mounted) return;
+    mounted = true;
+    observer?.disconnect();
+    mountSm9ForgeChallenge(challenge);
+  };
+
+  // Earlier Challenge links in the Crypto Lab catalog used the two other names. The panel itself
+  // reads a #share= link when it is drawn.
+  const openChallengeLinks = (): void => {
+    if (location.hash.startsWith('#share=')) {
+      mount();
+      return;
+    }
+    if (!['#challenge', '#student-adversary', '#attack-challenge'].includes(location.hash)) return;
+    mount();
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    challenge.scrollIntoView({ block: 'start' });
+  };
+
+  if (typeof IntersectionObserver === 'function') {
+    observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) mount();
+    }, { rootMargin: '600px 0px' });
+    observer.observe(challenge);
+  } else {
+    mount();
+  }
+  openChallengeLinks();
+  window.addEventListener('hashchange', openChallengeLinks);
+}

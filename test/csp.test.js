@@ -1,28 +1,34 @@
 /**
- * The Content-Security-Policy hash guard.
+ * The Content-Security-Policy guard.
  *
- * This page ships `script-src 'self' 'sha256-...'` with no 'unsafe-inline', and the
- * theme pin in <head> is an inline script. Under that policy the browser runs the pin
- * only if its hash is declared. Change ONE byte of that script — a reindent, a reworded
- * comment, a trailing space — and the hash stops matching, the browser silently refuses
- * the script, the theme pin is dead, and nothing else in the suite notices: a checker
- * that verifies the script is PRESENT cannot see that it is not PERMITTED.
+ * THE POLICY CHANGED WITH THE STUDENT CHALLENGE. Until then this page shipped
+ * `script-src 'self' 'sha256-...'`: only the bundle and the one theme pin whose hash
+ * was declared could run, and this file recomputed that hash on every run. The
+ * Challenge runs a student's Python inside the page. The shared runner starts it in a
+ * sandboxed iframe whose document is inline, compiles Pyodide's WebAssembly and starts a
+ * worker from a blob: URL. None of that runs under a hash-only script-src. The owner
+ * chose to loosen the policy by exactly what the runner needs, and no further:
  *
- * So this test recomputes every inline script's hash from the file's own bytes on every
- * run, rather than comparing against a constant. It is the check that makes the hash
- * safe to use at all.
+ *   script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:
+ *   worker-src 'self' blob:
+ *   connect-src 'self'          (unchanged: the page and Python may fetch only from this site)
  *
- * Adapted from crypto-lab-covert-channel-studio/test/csp.test.js. One deliberate
- * difference: that lab asserts the CSP contains no 'unsafe-inline' anywhere. Here the
- * assertion is scoped to script-src, because a lab whose style-src legitimately needs it
- * would fail the broader form for no reason.
+ * The sha256 hash had to go too: while a hash is present, a browser ignores
+ * 'unsafe-inline', and the runner's inline scripts would be refused. Every other
+ * directive is the one the page had before.
  *
- * Node's built-in test runner and crypto, so it needs no dependency.
+ * So this file now pins the WHOLE policy, directive by directive, and checks the three
+ * things the loosening must never grow into: a host other than this site, 'unsafe-eval'
+ * (JavaScript eval), and a wildcard. The `'unsafe-eval'` check reads whole source
+ * tokens, because the text 'unsafe-eval' is also inside 'wasm-unsafe-eval'.
+ *
+ * Adapted from crypto-lab-covert-channel-studio/test/csp.test.js.
+ *
+ * Node's built-in test runner, so it needs no dependency.
  * Run: node --test test/csp.test.js   (wired into `npm test`)
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -43,16 +49,16 @@ function cspContent() {
  * is what HTML accepts: whitespace before the `>` is legal (`</script >`), and so are
  * attributes, which an end tag ignores (`</script foo="bar">`). A pattern demanding the
  * bare `</script>` reads a file HTML does not: it finds no end tag, the whole match
- * fails, and that script leaves this list — so its hash is never computed and never
- * compared, and the run comes back green having checked nothing. That is the exact
- * failure this file exists to prevent, which is why it is worth a line of regexp.
+ * fails, and that script leaves this list — so the theme-pin check below never reads
+ * it, and the run comes back green having checked nothing. (Until the Challenge this
+ * list also fed a hash check; the scanner is kept for the theme pin.)
  * CodeQL js/bad-tag-filter named it here (alert 1, raised 2026-10-28).
  *
  * One limit stays, stated rather than fixed: `[^>]` stops at the first `>`, so a `>`
  * inside a quoted attribute value (`<script data-x="a>b">`) still ends the tag early.
  * index.html has none, and that shape fails LOUDLY rather than silently — the opening
- * tag truncates, the body picked up is the wrong string, and its hash is reported as
- * undeclared. The silent direction is the one closed above.
+ * tag truncates and the body picked up is the wrong string, so the theme-pin check
+ * fails. The silent direction is the one closed above.
  */
 function inlineScriptsIn(source) {
   const out = [];
@@ -70,8 +76,8 @@ function inlineScripts() {
 }
 
 // The scanner's own guard. Every case below is an end tag a browser treats as closing
-// the script, so a scanner that misses one drops a real inline script from the hash
-// check above and reports clean. The first case is the ordinary form, kept as a control:
+// the script, so a scanner that misses one drops a real inline script from the
+// theme-pin check below and reports clean. The first case is the ordinary form, kept as a control:
 // a scanner that found nothing at all would fail it, so this test cannot pass by
 // returning an empty list.
 test('the inline-script scanner reads every end tag HTML accepts', () => {
@@ -87,38 +93,72 @@ test('the inline-script scanner reads every end tag HTML accepts', () => {
     assert.deepEqual(inlineScriptsIn(`<head>${markup}</head>`), ['PIN'], label);
   }
 
-  // The src skip still holds — without it every bundle would be hashed as inline.
+  // The src skip still holds — without it every bundle would be read as inline.
   assert.deepEqual(inlineScriptsIn('<script src="/assets/app.js"></script >'), []);
   // And a tag that merely starts with the word is not a script tag.
   assert.deepEqual(inlineScriptsIn('<scriptfoo>PIN</scriptfoo>'), []);
 });
 
-test('every inline script has a matching sha256 declared in script-src', () => {
-  const csp = cspContent();
-  const scripts = inlineScripts();
-  assert.ok(scripts.length > 0, 'expected at least the theme pin to be inline');
-  for (const body of scripts) {
-    const digest = createHash('sha256').update(body, 'utf8').digest('base64');
-    assert.ok(
-      csp.includes(`'sha256-${digest}'`),
-      `inline script has no declared hash.\n` +
-        `  computed: 'sha256-${digest}'\n` +
-        `  If you edited the theme pin, put this value in the CSP.\n` +
-        `  Until you do, the browser silently refuses to run it and the theme pin is dead.`,
-    );
+/** The policy as a map: directive name -> its source tokens, in order. */
+function directives() {
+  const map = new Map();
+  for (const part of cspContent().split(';')) {
+    const [name, ...sources] = part.trim().split(/\s+/).filter(Boolean);
+    if (!name) continue;
+    assert.ok(!map.has(name), `the directive ${name} appears twice`);
+    map.set(name, sources);
+  }
+  return map;
+}
+
+// The whole policy. Only script-src and worker-src differ from the policy this page had
+// before the Challenge; every other line is the old one, unchanged.
+test('the policy is exactly the old one plus what the Python runner needs', () => {
+  assert.deepEqual(Object.fromEntries(directives()), {
+    'default-src': ["'none'"],
+    'script-src': ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:'],
+    'style-src': ["'self'"],
+    'img-src': ["'self'", 'data:'],
+    'font-src': ["'self'"],
+    'connect-src': ["'self'"],
+    'worker-src': ["'self'", 'blob:'],
+    'base-uri': ["'none'"],
+    'form-action': ["'none'"],
+  });
+});
+
+test('the four permissions for the Python runner are present', () => {
+  const policy = directives();
+  const scriptSrc = policy.get('script-src') ?? [];
+  for (const source of ["'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:']) {
+    assert.ok(scriptSrc.includes(source), `script-src must allow ${source} for the Python runner`);
+  }
+  assert.deepEqual(policy.get('worker-src'), ["'self'", 'blob:']);
+  assert.deepEqual(policy.get('connect-src'), ["'self'"], "connect-src must allow only 'self'");
+});
+
+test("no hash in script-src: a hash would make the browser ignore 'unsafe-inline'", () => {
+  for (const source of directives().get('script-src') ?? []) {
+    assert.doesNotMatch(source, /^'(sha256|sha384|sha512|nonce)-/, `script-src carries ${source}`);
   }
 });
 
-test("script-src does not carry 'unsafe-inline'", () => {
-  const csp = cspContent();
-  const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
-  assert.ok(
-    !scriptSrc.includes('unsafe-inline'),
-    "script-src must not use 'unsafe-inline' — that would defeat the hash entirely",
-  );
+test("no other host, no wildcard and no 'unsafe-eval' in any directive", () => {
+  const allowed = new Set(["'none'", "'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:', 'data:']);
+  for (const [name, sources] of directives()) {
+    for (const source of sources) {
+      // Whole tokens: 'wasm-unsafe-eval' contains the text 'unsafe-eval' and is allowed.
+      assert.notEqual(source, "'unsafe-eval'", `${name} allows JavaScript eval`);
+      assert.ok(!source.includes('*'), `${name} has a wildcard: ${source}`);
+      assert.ok(allowed.has(source), `${name} allows a source this page does not need: ${source}`);
+    }
+  }
+  // The guard's own control: the token check really tells the two apart.
+  assert.notEqual("'wasm-unsafe-eval'", "'unsafe-eval'");
+  assert.ok("'wasm-unsafe-eval'".includes('unsafe-eval'));
 });
 
-test('no inline event handlers anywhere (a hash cannot authorise one)', () => {
+test('no inline event handlers anywhere', () => {
   const m = html.match(/<[^>]+\son[a-z]+\s*=/i);
   assert.equal(m, null, `inline event handler found: ${m && m[0]}`);
 });

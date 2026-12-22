@@ -754,3 +754,72 @@ body :is(#theme-toggle, #themeToggle, .theme-toggle, .theme-toggle-btn, [data-th
 #further-reading ul { padding-left: 1.25rem; list-style: disc; }
 #further-reading li + li { margin-top: 0.9rem; }
 #further-reading a { color: var(--text); text-decoration: underline; text-underline-offset: 0.12em; }
+
+/* ---------- Student Challenge (the shared panel brings its own stylesheet) ---------- */
+
+.challenge-callout {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg-raised);
+}
+.challenge-callout a { color: var(--text); font-weight: 700; text-underline-offset: 0.15em; }
+.challenge-callout a:hover { color: var(--accent); }
+.challenge-callout a:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg-sunken);
+  --student-bg-raised: var(--bg-raised);
+  --student-surface: var(--bg-raised);
+  --student-surface-2: var(--bg-sunken);
+  --student-surface-3: var(--border);
+  --student-border: var(--border);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: var(--text-dim);
+  --student-neutral: var(--text-dim);
+  --student-neutral-bg: var(--bg-sunken);
+  --student-ok: var(--ok);
+  --student-ok-bg: var(--ok-bg);
+  --student-ok-ink: var(--text);
+  --student-warning: var(--alarm);
+  --student-warning-bg: var(--alarm-bg);
+  --student-alarm: var(--bad);
+  --student-alarm-bg: var(--bad-bg);
+  --student-alarm-ink: var(--text);
+  --student-display: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+  width: calc(100% - 2rem);
+  max-width: 1100px;
+  margin: 0 auto 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  scroll-margin-top: 1rem;
+}
+/* The worked solution and the game record show code as plain text, and "->", "<=" and "=="
+   keep their two characters, so a beginner can type what they read. */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+/* This lab's floor for text is 12 CSS pixels (e2e/geometry.spec.ts). The shared panel sets many
+   hints, labels and counters between 0.58rem and 0.74rem; here they are raised to 0.8rem. */
+#challenge :is(
+  .section-index, .field label, .field-hint, .metric-label, .ledger span, .verdict p, .formula-note p,
+  .student-practice-note, .student-contract p, .student-stat-pair span, .student-interval,
+  .student-comparison, .student-stat-explanation, .student-transcript, .student-query h4,
+  .student-query dt, .student-worked > p, .student-classroom > p, .student-classroom li,
+  .guard-rails summary, #student-batch-warning,
+  .student-world-counts p, .student-world-counts table, .student-world-counts caption,
+  .student-world-counts th, .student-world-counts td, .student-card-diagram figcaption,
+  .student-card-facts dt, .student-card-facts dd, .student-lint p, .student-language legend,
+  .student-python-reference ul, .student-share, .student-share input, .student-python-fallback,
+  .action-btn
+) { font-size: 0.8rem; }

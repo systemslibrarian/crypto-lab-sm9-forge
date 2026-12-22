@@ -1219,6 +1219,25 @@ async function driveAllStates(page: Page, label: string, tally: RunTally): Promi
   await byTestId(page, 'lab-transcript').click();
   await expect(byTestId(page, 'lab-transcript-json')).toBeVisible();
   await scan(page, `${label} / the run transcript rendered`, tally);
+
+  // --- the Challenge: a finished batch, then a run that stopped on an error ---
+  // The panel is drawn when a reader reaches it or follows a Challenge link (src/main.ts).
+  // Every folded part is opened through its summary, as a reader does.
+  await page.evaluate(() => { location.hash = '#challenge'; });
+  await expect(page.locator('#student-run')).toBeVisible();
+  // One at a time: the list of closed parts shrinks with every click.
+  const shut = page.locator('#challenge details:not([open]) > summary:visible');
+  for (let left = 20; left > 0 && (await shut.count()) > 0; left -= 1) await shut.first().click();
+  await expect(shut).toHaveCount(0);
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scan(page, `${label} / Challenge, a finished batch of the worked program`, tally);
+  await page.locator('#student-code').fill('def forge(oracle) -> tuple[bytes, bytes]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scan(page, `${label} / Challenge, a run that stopped on an error`, tally);
 }
 
 // ---------------------------------------------------------------------------
