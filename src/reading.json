@@ -51,7 +51,7 @@
     "doi": "10.1155/2018/9701756",
     "catalogId": "CL26040",
     "checkedUtc": "2026-12-23",
-    "note": "Attacks SM9 implementations with simple power analysis, template attacks and fault attacks, revealing the secret key from one execution on an 8-bit microcontroller or from two faulty runs, and gives countermeasures; this lab's JavaScript makes no constant-time claim and measures none of these leaks."
+    "note": "Attacks SM9 implementations with simple power analysis, template attacks and fault attacks, revealing the secret key from one execution on an 8-bit microcontroller (template attack) or from two runs with different results (fault attack), and gives countermeasures; this lab's JavaScript makes no constant-time claim and measures none of these leaks."
   },
   {
     "label": "NFS advances and pairing security",
