@@ -1,7 +1,119 @@
 {
   "checkedUtc": "2026-12-21T15:07:59.432050+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
-  "records": [],
+  "records": [
+    {
+      "doi": "10.1007/3-540-44647-8_13",
+      "title": "Identity-Based Encryption from the Weil Pairing",
+      "authors": [
+        "Dan Boneh",
+        "Matt Franklin"
+      ],
+      "year": 2001,
+      "venue": "Advances in Cryptology — CRYPTO 2001, Lecture Notes in Computer Science",
+      "publisher": "Springer",
+      "pages": "213-229",
+      "catalogId": "CL304",
+      "citation": "Dan Boneh, Matt Franklin. Identity-Based Encryption from the Weil Pairing. Advances in Cryptology — CRYPTO 2001, LNCS 2139, Springer, pp. 213–229, 2001.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44647-8_13",
+      "note": "Catalog row CL304 is the IACR ePrint 2001/090 version (2001) without a DOI; the DOI cited is the CRYPTO 2001 version, whose title, year and first author match the row. OpenAlex has no abstract for it; the note follows the abstract of the SIAM Journal on Computing version (doi:10.1137/S0097539701398521) in OpenAlex."
+    },
+    {
+      "doi": "10.1049/ip-ifs:20055070",
+      "title": "Efficient ID-KEM based on the Sakai–Kasahara key construction",
+      "authors": [
+        "Liqun Chen",
+        "Zhaohui Cheng",
+        "John Malone-Lee",
+        "Nigel P. Smart"
+      ],
+      "year": 2006,
+      "venue": "IEE Proceedings - Information Security 153(1)",
+      "publisher": "IET",
+      "pages": "19-26",
+      "catalogId": "EP2005-0224",
+      "citation": "Liqun Chen, Zhaohui Cheng, John Malone-Lee, Nigel P. Smart. Efficient ID-KEM based on the Sakai–Kasahara key construction. IEE Proceedings - Information Security 153(1), pp. 19–26, 2006.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1049/ip-ifs:20055070",
+      "note": "Catalog row EP2005-0224 gives the IACR ePrint 2005/224 year (2005) and the title with a leading 'An'; the published version is dated 2006 and has the same first author and DOI."
+    },
+    {
+      "doi": "10.1016/j.future.2019.08.034",
+      "title": "ECDSA weak randomness in Bitcoin",
+      "authors": [
+        "Ziyu Wang",
+        "Hui Yu",
+        "Zongyang Zhang",
+        "Jiaming Piao",
+        "Jianwei Liu"
+      ],
+      "year": 2020,
+      "venue": "Future Generation Computer Systems 102",
+      "publisher": "Elsevier",
+      "pages": "507-513",
+      "catalogId": "CL37011",
+      "citation": "Ziyu Wang, Hui Yu, Zongyang Zhang, Jiaming Piao, Jianwei Liu. ECDSA weak randomness in Bitcoin. Future Generation Computer Systems 102, pp. 507–513, 2020.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1016/j.future.2019.08.034",
+      "note": "OpenAlex dates the online version 2019-09-03; volume 102 is the 2020 volume, the year in catalog row CL37011. OpenAlex has no abstract; the note keeps to the title and the OpenAlex keywords (private key leakage, Bitcoin wallets)."
+    },
+    {
+      "doi": "10.1155/2018/9701756",
+      "title": "Side-Channel Attacks and Countermeasures for Identity-Based Cryptographic Algorithm SM9",
+      "authors": [
+        "Qi Zhang",
+        "An Wang",
+        "Yongchuan Niu",
+        "Ning Shang",
+        "Rixin Xu",
+        "Guoshuang Zhang",
+        "Liehuang Zhu"
+      ],
+      "year": 2018,
+      "venue": "Security and Communication Networks, article 9701756",
+      "publisher": "Hindawi",
+      "catalogId": "CL26040",
+      "citation": "Qi Zhang, An Wang, Yongchuan Niu, Ning Shang, Rixin Xu, Guoshuang Zhang, Liehuang Zhu. Side-Channel Attacks and Countermeasures for Identity-Based Cryptographic Algorithm SM9. Security and Communication Networks 2018, article 9701756, 2018.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1155/2018/9701756"
+    },
+    {
+      "doi": "10.1007/978-3-319-61273-7_5",
+      "title": "Challenges with Assessing the Impact of NFS Advances on the Security of Pairing-Based Cryptography",
+      "authors": [
+        "Alfred Menezes",
+        "Palash Sarkar",
+        "Shashank Singh"
+      ],
+      "year": 2017,
+      "venue": "Paradigms in Cryptology – Mycrypt 2016, Lecture Notes in Computer Science 10311",
+      "publisher": "Springer",
+      "pages": "83-108",
+      "catalogId": "EP2016-1102",
+      "citation": "Alfred Menezes, Palash Sarkar, Shashank Singh. Challenges with Assessing the Impact of NFS Advances on the Security of Pairing-Based Cryptography. Paradigms in Cryptology – Mycrypt 2016, LNCS 10311, Springer, pp. 83–108, 2017.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-61273-7_5",
+      "note": "Catalog row EP2016-1102 gives the IACR ePrint 2016/1102 year (2016); the proceedings appeared in 2017. OpenAlex has no abstract; the note keeps to the title, the OpenAlex keywords and the figure this lab's security note already quotes from the ePrint version."
+    },
+    {
+      "doi": "10.1007/s00145-018-9280-5",
+      "title": "Updating Key Size Estimations for Pairings",
+      "authors": [
+        "Razvan Barbulescu",
+        "Sylvain Duquesne"
+      ],
+      "year": 2019,
+      "venue": "Journal of Cryptology 32(4)",
+      "publisher": "Springer",
+      "pages": "1298-1336",
+      "catalogId": "EP2017-0334",
+      "citation": "Razvan Barbulescu, Sylvain Duquesne. Updating Key Size Estimations for Pairings. Journal of Cryptology 32(4), pp. 1298–1336, 2019.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s00145-018-9280-5",
+      "note": "Catalog row EP2017-0334 gives the IACR ePrint 2017/334 year (2017); OpenAlex dates the online version 2018 and the issue is 2019. OpenAlex has no abstract; the note keeps to the title, the OpenAlex keywords and the figure this lab's security note already quotes from the ePrint version."
+    }
+  ],
   "otherReferences": [
     {
       "label": "SM9 general",
@@ -29,8 +141,8 @@
       "doi": null,
       "catalogId": null,
       "checkedUtc": "2026-12-21",
-      "officialSource": "https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635",
-      "linkLabel": "Official publication",
+      "officialSource": "https://std.samr.gov.cn/gb/search/gbDetailed?id=mNb7sUw2K28%3D&mode=p",
+      "linkLabel": "Official registry entry",
       "noDoiReason": "The selected official publication entry displays no DOI; its published identifier and URL are retained.",
       "note": "The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.",
       "title": "Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms",
@@ -41,7 +153,8 @@
       "year": 2020,
       "identifier": "GB/T 38635.2-2020",
       "date": "2020-04-28",
-      "catalogSearchNote": "No standard-number match returned in either bounded half of the catalog; identity unresolved."
+      "catalogSearchNote": "No standard-number match returned in either bounded half of the catalog; identity unresolved.",
+      "linkNote": "Each standard needs its own link in the one Further reading format; Part 2 now points at the official registry entry the README already cites for it, and Part 1 keeps the shared GB/T 38635 publication list."
     }
   ]
 }

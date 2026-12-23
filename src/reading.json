@@ -16,9 +16,57 @@
     "doi": null,
     "catalogId": null,
     "checkedUtc": "2026-12-21",
-    "officialSource": "https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635",
-    "linkLabel": "Official publication",
+    "officialSource": "https://std.samr.gov.cn/gb/search/gbDetailed?id=mNb7sUw2K28%3D&mode=p",
+    "linkLabel": "Official registry entry",
     "noDoiReason": "The selected official publication entry displays no DOI; its published identifier and URL are retained.",
     "note": "The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions."
+  },
+  {
+    "label": "Boneh-Franklin identity-based encryption",
+    "citation": "Dan Boneh, Matt Franklin. Identity-Based Encryption from the Weil Pairing. Advances in Cryptology — CRYPTO 2001, LNCS 2139, Springer, pp. 213–229, 2001.",
+    "doi": "10.1007/3-540-44647-8_13",
+    "catalogId": "CL304",
+    "checkedUtc": "2026-12-23",
+    "note": "Proposes a fully functional identity-based encryption scheme built on a bilinear map such as the Weil pairing, with chosen-ciphertext security in the random oracle model; it is the scheme Exhibit 2 draws beside SM9, where Boneh-Franklin hashes an identity to a curve point and multiplies while SM9 hashes it to a number and inverts."
+  },
+  {
+    "label": "Sakai-Kasahara key construction",
+    "citation": "Liqun Chen, Zhaohui Cheng, John Malone-Lee, Nigel P. Smart. Efficient ID-KEM based on the Sakai–Kasahara key construction. IEE Proceedings - Information Security 153(1), pp. 19–26, 2006.",
+    "doi": "10.1049/ip-ifs:20055070",
+    "catalogId": "EP2005-0224",
+    "checkedUtc": "2026-12-23",
+    "note": "Describes an identity-based key encapsulation mechanism on the Sakai–Kasahara key construction and how to build identity-based encryption from it; SM9's key extraction in Exhibit 2, which inverts the identity hash plus the master secret, and its KEM in Exhibit 3 follow this key construction."
+  },
+  {
+    "label": "Weak signing randomness in practice",
+    "citation": "Ziyu Wang, Hui Yu, Zongyang Zhang, Jiaming Piao, Jianwei Liu. ECDSA weak randomness in Bitcoin. Future Generation Computer Systems 102, pp. 507–513, 2020.",
+    "doi": "10.1016/j.future.2019.08.034",
+    "catalogId": "CL37011",
+    "checkedUtc": "2026-12-23",
+    "note": "Studies weak randomness in the ECDSA signatures of Bitcoin and the private-key leakage it causes; Exhibit 5 and the Challenge show the most extreme case in SM9, one nonce used for two signatures, which gives away the private key point."
+  },
+  {
+    "label": "Side-channel and fault attacks on SM9",
+    "citation": "Qi Zhang, An Wang, Yongchuan Niu, Ning Shang, Rixin Xu, Guoshuang Zhang, Liehuang Zhu. Side-Channel Attacks and Countermeasures for Identity-Based Cryptographic Algorithm SM9. Security and Communication Networks 2018, article 9701756, 2018.",
+    "doi": "10.1155/2018/9701756",
+    "catalogId": "CL26040",
+    "checkedUtc": "2026-12-23",
+    "note": "Attacks SM9 implementations with simple power analysis, template attacks and fault attacks, revealing the secret key from one execution on an 8-bit microcontroller or from two faulty runs, and gives countermeasures; this lab's JavaScript makes no constant-time claim and measures none of these leaks."
+  },
+  {
+    "label": "NFS advances and pairing security",
+    "citation": "Alfred Menezes, Palash Sarkar, Shashank Singh. Challenges with Assessing the Impact of NFS Advances on the Security of Pairing-Based Cryptography. Paradigms in Cryptology – Mycrypt 2016, LNCS 10311, Springer, pp. 83–108, 2017.",
+    "doi": "10.1007/978-3-319-61273-7_5",
+    "catalogId": "EP2016-1102",
+    "checkedUtc": "2026-12-23",
+    "note": "Examines how advances in the number field sieve for discrete logarithms affect the security of pairing-based cryptography; the security note on this page quotes its family-level 110-bit estimate for BN curves with a 256-bit prime, which is not a concrete figure for SM9's own parameter."
+  },
+  {
+    "label": "Updated pairing key sizes",
+    "citation": "Razvan Barbulescu, Sylvain Duquesne. Updating Key Size Estimations for Pairings. Journal of Cryptology 32(4), pp. 1298–1336, 2019.",
+    "doi": "10.1007/s00145-018-9280-5",
+    "catalogId": "EP2017-0334",
+    "checkedUtc": "2026-12-23",
+    "note": "Revises the key sizes that pairing-friendly curves need after number field sieve progress on discrete logarithms; the security note on this page quotes its 99.69-bit calculation for the BN parameter u = −2^62 − 2^55 − 1, a different curve from SM9's BN256."
   }
 ]

@@ -280,17 +280,6 @@ is already answering on it — a cold run here was silently judged against
 `crypto-lab-glass-box` until the port was changed. All three places that name it
 (`use.baseURL`, `webServer.command`, `webServer.url`) live in `playwright.config.ts`.
 
-## Related Demos
-
-- [SM2 Forge](https://systemslibrarian.github.io/crypto-lab-sm2-forge/) — the other
-  ShangMi public-key standard, and the nonce-reuse contrast: there the recovered key
-  is a scalar.
-- [IBE Gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/) — Boneh-Franklin
-  identity-based encryption, the multiplication this lab's extraction is contrasted
-  against.
-- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — what a
-  bilinear pairing is, on BLS12-381. This lab assumes it.
-
 ## Build & Verify
 
 The production type-check uses the native TypeScript 7 compiler. The SM3 and
@@ -421,9 +410,27 @@ MIT — see [LICENSE](LICENSE).
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **SM9 general.** State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 1: General. GB/T 38635.1-2020, 2020. [Official publication](https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635). The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.
-- **SM9 algorithms.** State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020. [Official publication](https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635). The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.
+- **SM9 algorithms.** State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020. [Official registry entry](https://std.samr.gov.cn/gb/search/gbDetailed?id=mNb7sUw2K28%3D&mode=p). The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.
+- **Boneh-Franklin identity-based encryption.** Dan Boneh, Matt Franklin. Identity-Based Encryption from the Weil Pairing. Advances in Cryptology — CRYPTO 2001, LNCS 2139, Springer, pp. 213–229, 2001. [doi:10.1007/3-540-44647-8_13](https://doi.org/10.1007/3-540-44647-8_13). Proposes a fully functional identity-based encryption scheme built on a bilinear map such as the Weil pairing, with chosen-ciphertext security in the random oracle model; it is the scheme Exhibit 2 draws beside SM9, where Boneh-Franklin hashes an identity to a curve point and multiplies while SM9 hashes it to a number and inverts.
+- **Sakai-Kasahara key construction.** Liqun Chen, Zhaohui Cheng, John Malone-Lee, Nigel P. Smart. Efficient ID-KEM based on the Sakai–Kasahara key construction. IEE Proceedings - Information Security 153(1), pp. 19–26, 2006. [doi:10.1049/ip-ifs:20055070](https://doi.org/10.1049/ip-ifs:20055070). Describes an identity-based key encapsulation mechanism on the Sakai–Kasahara key construction and how to build identity-based encryption from it; SM9's key extraction in Exhibit 2, which inverts the identity hash plus the master secret, and its KEM in Exhibit 3 follow this key construction.
+- **Weak signing randomness in practice.** Ziyu Wang, Hui Yu, Zongyang Zhang, Jiaming Piao, Jianwei Liu. ECDSA weak randomness in Bitcoin. Future Generation Computer Systems 102, pp. 507–513, 2020. [doi:10.1016/j.future.2019.08.034](https://doi.org/10.1016/j.future.2019.08.034). Studies weak randomness in the ECDSA signatures of Bitcoin and the private-key leakage it causes; Exhibit 5 and the Challenge show the most extreme case in SM9, one nonce used for two signatures, which gives away the private key point.
+- **Side-channel and fault attacks on SM9.** Qi Zhang, An Wang, Yongchuan Niu, Ning Shang, Rixin Xu, Guoshuang Zhang, Liehuang Zhu. Side-Channel Attacks and Countermeasures for Identity-Based Cryptographic Algorithm SM9. Security and Communication Networks 2018, article 9701756, 2018. [doi:10.1155/2018/9701756](https://doi.org/10.1155/2018/9701756). Attacks SM9 implementations with simple power analysis, template attacks and fault attacks, revealing the secret key from one execution on an 8-bit microcontroller or from two faulty runs, and gives countermeasures; this lab's JavaScript makes no constant-time claim and measures none of these leaks.
+- **NFS advances and pairing security.** Alfred Menezes, Palash Sarkar, Shashank Singh. Challenges with Assessing the Impact of NFS Advances on the Security of Pairing-Based Cryptography. Paradigms in Cryptology – Mycrypt 2016, LNCS 10311, Springer, pp. 83–108, 2017. [doi:10.1007/978-3-319-61273-7_5](https://doi.org/10.1007/978-3-319-61273-7_5). Examines how advances in the number field sieve for discrete logarithms affect the security of pairing-based cryptography; the security note on this page quotes its family-level 110-bit estimate for BN curves with a 256-bit prime, which is not a concrete figure for SM9's own parameter.
+- **Updated pairing key sizes.** Razvan Barbulescu, Sylvain Duquesne. Updating Key Size Estimations for Pairings. Journal of Cryptology 32(4), pp. 1298–1336, 2019. [doi:10.1007/s00145-018-9280-5](https://doi.org/10.1007/s00145-018-9280-5). Revises the key sizes that pairing-friendly curves need after number field sieve progress on discrete logarithms; the security note on this page quotes its 99.69-bit calculation for the BN parameter u = −2^62 − 2^55 − 1, a different curve from SM9's BN256.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [SM2 Forge](https://systemslibrarian.github.io/crypto-lab-sm2-forge/)
+- [IBE Gate](https://systemslibrarian.github.io/crypto-lab-ibe-gate/)
+- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
+
+<!-- END GENERATED RELATED DEMOS -->

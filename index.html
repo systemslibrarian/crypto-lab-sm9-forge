@@ -53,14 +53,33 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
       <li><strong>SM9 general.</strong> State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 1: General. GB/T 38635.1-2020, 2020. <a href="https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635" target="_blank" rel="noopener noreferrer">Official publication</a>. The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.</li>
-      <li><strong>SM9 algorithms.</strong> State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020. <a href="https://openstd.samr.gov.cn/bzgk/std/std_list_type?p.p2=38635" target="_blank" rel="noopener noreferrer">Official publication</a>. The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.</li>
+      <li><strong>SM9 algorithms.</strong> State Administration for Market Regulation; Standardization Administration of China. Information security technology—Identity-based cryptographic algorithm SM9—Part 2: Algorithms. GB/T 38635.2-2020, 2020. <a href="https://std.samr.gov.cn/gb/search/gbDetailed?id=mNb7sUw2K28%3D&amp;mode=p" target="_blank" rel="noopener noreferrer">Official registry entry</a>. The published 2020 national-standard edition, distinguished from the separately discussed GM/T editions.</li>
+      <li><strong>Boneh-Franklin identity-based encryption.</strong> Dan Boneh, Matt Franklin. Identity-Based Encryption from the Weil Pairing. Advances in Cryptology — CRYPTO 2001, LNCS 2139, Springer, pp. 213–229, 2001. <a href="https://doi.org/10.1007/3-540-44647-8_13" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-44647-8_13</a>. Proposes a fully functional identity-based encryption scheme built on a bilinear map such as the Weil pairing, with chosen-ciphertext security in the random oracle model; it is the scheme Exhibit 2 draws beside SM9, where Boneh-Franklin hashes an identity to a curve point and multiplies while SM9 hashes it to a number and inverts.</li>
+      <li><strong>Sakai-Kasahara key construction.</strong> Liqun Chen, Zhaohui Cheng, John Malone-Lee, Nigel P. Smart. Efficient ID-KEM based on the Sakai–Kasahara key construction. IEE Proceedings - Information Security 153(1), pp. 19–26, 2006. <a href="https://doi.org/10.1049/ip-ifs:20055070" target="_blank" rel="noopener noreferrer">doi:10.1049/ip-ifs:20055070</a>. Describes an identity-based key encapsulation mechanism on the Sakai–Kasahara key construction and how to build identity-based encryption from it; SM9&#39;s key extraction in Exhibit 2, which inverts the identity hash plus the master secret, and its KEM in Exhibit 3 follow this key construction.</li>
+      <li><strong>Weak signing randomness in practice.</strong> Ziyu Wang, Hui Yu, Zongyang Zhang, Jiaming Piao, Jianwei Liu. ECDSA weak randomness in Bitcoin. Future Generation Computer Systems 102, pp. 507–513, 2020. <a href="https://doi.org/10.1016/j.future.2019.08.034" target="_blank" rel="noopener noreferrer">doi:10.1016/j.future.2019.08.034</a>. Studies weak randomness in the ECDSA signatures of Bitcoin and the private-key leakage it causes; Exhibit 5 and the Challenge show the most extreme case in SM9, one nonce used for two signatures, which gives away the private key point.</li>
+      <li><strong>Side-channel and fault attacks on SM9.</strong> Qi Zhang, An Wang, Yongchuan Niu, Ning Shang, Rixin Xu, Guoshuang Zhang, Liehuang Zhu. Side-Channel Attacks and Countermeasures for Identity-Based Cryptographic Algorithm SM9. Security and Communication Networks 2018, article 9701756, 2018. <a href="https://doi.org/10.1155/2018/9701756" target="_blank" rel="noopener noreferrer">doi:10.1155/2018/9701756</a>. Attacks SM9 implementations with simple power analysis, template attacks and fault attacks, revealing the secret key from one execution on an 8-bit microcontroller or from two faulty runs, and gives countermeasures; this lab&#39;s JavaScript makes no constant-time claim and measures none of these leaks.</li>
+      <li><strong>NFS advances and pairing security.</strong> Alfred Menezes, Palash Sarkar, Shashank Singh. Challenges with Assessing the Impact of NFS Advances on the Security of Pairing-Based Cryptography. Paradigms in Cryptology – Mycrypt 2016, LNCS 10311, Springer, pp. 83–108, 2017. <a href="https://doi.org/10.1007/978-3-319-61273-7_5" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-61273-7_5</a>. Examines how advances in the number field sieve for discrete logarithms affect the security of pairing-based cryptography; the security note on this page quotes its family-level 110-bit estimate for BN curves with a 256-bit prime, which is not a concrete figure for SM9&#39;s own parameter.</li>
+      <li><strong>Updated pairing key sizes.</strong> Razvan Barbulescu, Sylvain Duquesne. Updating Key Size Estimations for Pairings. Journal of Cryptology 32(4), pp. 1298–1336, 2019. <a href="https://doi.org/10.1007/s00145-018-9280-5" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-018-9280-5</a>. Revises the key sizes that pairing-friendly curves need after number field sieve progress on discrete logarithms; the security note on this page quotes its 99.69-bit calculation for the BN parameter u = −2^62 − 2^55 − 1, a different curve from SM9&#39;s BN256.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-sm2-forge/">SM2 Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ibe-gate/">IBE Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/">Pairing Gate</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
   <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
