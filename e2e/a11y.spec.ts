@@ -201,7 +201,8 @@ async function boot(page: Page): Promise<void> {
   }
   await expect(page.locator('[data-testid="p1-pane"]')).toBeVisible();
   await expect(page.locator('[data-testid="lab-rail"]')).toBeVisible();
-  await expect(page.locator('[data-testid="lab-rail-steps"] > li')).toHaveCount(5);
+  // The rail is the page's exhibit strip: the five steps, then the Challenge as its last cell.
+  await expect(page.locator('[data-testid="lab-rail-steps"] > li')).toHaveCount(6);
 
   // THE SHIPPED DEFAULT IS THAT NOTHING HAS BEEN COMPUTED. Asserted, because it
   // is the property the guided shell exists to produce: the page used to run an

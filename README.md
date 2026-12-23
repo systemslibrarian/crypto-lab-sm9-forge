@@ -82,9 +82,10 @@ when the step before it has produced a real result — not when its button was p
 which is a different claim — so the SM3 layer is reproduced before a key is extracted,
 and extraction produces a result before the protocol worked examples run. Those
 examples use their own published inputs. Completed steps collapse to the one
-line they earned, with a control to reopen them, and a sticky rail carries anchors
-(`#step-sm3`, `#step-extract`, `#step-protocols`, `#step-kgc`, `#step-break`) so a
-presenter can jump to an act without scrolling through the audit trail.
+line they earned, with a control to reopen them, and the exhibit strip at the top
+carries anchors (`#step-sm3`, `#step-extract`, `#step-protocols`, `#step-kgc`,
+`#step-break`, then `#challenge`) so a presenter can jump to an act without scrolling
+through the audit trail.
 
 Nothing is computed that the visitor did not cause. The page used to open with pane 1
 saying *pending — not yet run* directly above pane 2 saying *ds_A issued*: the headline
@@ -400,12 +401,6 @@ the warning does not name it. That is not a statement that SM9's curve is unaffe
 
 MIT — see [LICENSE](LICENSE).
 
----
-
-*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -434,3 +429,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

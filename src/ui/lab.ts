@@ -170,7 +170,9 @@ export function buildLab(
   let view: View = 'guided';
   let current = 0;
 
-  const railList = el('ol', { class: 'rail-steps', testid: 'lab-rail-steps' });
+  // The exhibit strip's list (the page standard's `nav.exhibit-strip > ol`). Its five steps are the
+  // lab's own anchors, and the Challenge cell is appended last, after the steps are built.
+  const railList = el('ol', { class: 'rail-steps', testid: 'lab-rail-steps', attrs: { role: 'list' } });
   const stepsHost = el('div', { class: 'lab-steps' });
 
   // ---- the view switch, the reset, and the transcript ---------------------
@@ -364,11 +366,15 @@ export function buildLab(
   specs.forEach((spec, index) => {
     const railState = el('span', { class: 'rail-state' });
     const railItem = el('a', {
-      class: 'rail-step',
+      class: 'exhibit-strip-item rail-step',
       testid: `rail-${spec.id}`,
       attrs: { href: `#step-${spec.id}` },
     }, [
-      el('span', { class: 'rail-num', text: String(index + 1), attrs: { 'aria-hidden': 'true' } }),
+      el('span', {
+        class: 'exhibit-strip-num',
+        text: String(index + 1).padStart(2, '0'),
+        attrs: { 'aria-hidden': 'true' },
+      }),
       el('span', { class: 'rail-name', text: spec.short }),
       railState,
     ]);
@@ -469,12 +475,27 @@ export function buildLab(
     stepsHost.appendChild(section);
   });
 
-  // ---- the rail ----------------------------------------------------------
+  // ---- the rail: the page's exhibit strip -----------------------------------
 
-  const rail = el('nav', { class: 'lab-rail', testid: 'lab-rail', attrs: { 'aria-label': 'Lab progress' } }, [
+  // The Challenge is the strip's last cell. It is a plain link: main.ts draws the panel when the
+  // hash becomes #challenge and scrolls it into view.
+  railList.appendChild(el('li', {}, [
+    el('a', { class: 'exhibit-strip-item', testid: 'rail-challenge', attrs: { href: '#challenge' } }, [
+      el('span', {
+        class: 'exhibit-strip-num',
+        text: String(specs.length + 1).padStart(2, '0'),
+        attrs: { 'aria-hidden': 'true' },
+      }),
+      el('span', { class: 'rail-name', text: 'Challenge' }),
+    ]),
+  ]));
+
+  const rail = el('nav', { class: 'exhibit-strip lab-rail', testid: 'lab-rail', attrs: { 'aria-label': 'Lab progress' } }, [
     railList,
-    el('div', { class: 'lab-rail-tools' }, [viewSwitch.root, resetLab, copyTranscript]),
   ]);
+  // The view switch, the reset and the transcript act on the exhibits, so they open the exhibits
+  // rather than sitting in the strip.
+  const tools = el('div', { class: 'lab-rail-tools' }, [viewSwitch.root, resetLab, copyTranscript]);
 
   // THE LIMITS SIT AT THE END, NOT THE FRONT. They are a closing caveat about
   // everything above them, and every pixel between the top of the page and the
@@ -483,6 +504,7 @@ export function buildLab(
   // until it is pressed.
   const root = el('div', { class: 'lab' }, [
     rail,
+    tools,
     live.root,
     el('div', { class: 'lab-preamble' }, [transcriptHost]),
     stepsHost,
