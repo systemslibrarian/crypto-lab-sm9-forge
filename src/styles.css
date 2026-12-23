@@ -111,9 +111,9 @@ code, pre, .mono, .hex {
 
 /* ---------- hero (template 3.1) ---------- */
 
-/* The page's one content column: <main id="app"> (the hero, the strip, the exhibits and the
-   Challenge), then Further reading, Related demos and the verse, all with the same left and right
-   edges. */
+/* The page's one content column: <main id="app"> (the hero, the strip, the exhibits and the scope
+   note), the Challenge panel, then Further reading, Related demos and the verse, all with the same
+   left and right edges. */
 .page-column {
   max-width: 78rem;
   margin: 0 auto;
