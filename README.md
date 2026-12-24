@@ -289,7 +289,7 @@ stays installed side-by-side; `npm run check:typescript` guards both identities
 and strict native-compiler rejection controls without bypassing peer validation.
 
 **427 unit tests (8 of them for the Challenge's game), 41 rendered-verdict claims tests,
-14 Challenge browser tests, 13 Python kit tests, a 7-test CSP guard, a 26-test independent
+14 Challenge browser tests, 20 Python kit tests, a 7-test CSP guard, a 26-test independent
 cross-check and an 8-test geometry gate.** `npm run test:challenge-mutations` adds 57
 deliberate mistakes in the Challenge's game, each of which a named test must catch. The
 accessibility gate scans the production build at 1280px and 380px across 22 driven states
