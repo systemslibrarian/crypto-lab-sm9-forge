@@ -32,7 +32,7 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "crypto-lab-hidden-bit": "github:systemslibrarian/crypto-lab-hidden-bit#b34e766076c3bcfa14baa18bb69bde9161f7dd6c",
     "playwright": "^1.62.1",
-    "typescript": "~5.9.3",
+    "typescript": "~7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
