@@ -104,13 +104,15 @@ test('the panel tells students what the security policy now allows and what it s
   const note = page.locator('#student-runtime-help + #student-security-note');
   await expect(note).toBeVisible();
   await expect(note).toContainText('was stricter before the Challenge');
-  await expect(note).toContainText('scripts written inside the page, WebAssembly and background workers');
+  await expect(note).toContainText('WebAssembly, background workers and scripts that the page makes for itself while it runs');
   await expect(note).toContainText('so that your Python can run in this page');
+  await expect(note).toContainText('A script written inside the page still runs only if the policy names it.');
   await expect(note).toContainText('It still blocks scripts, styles, images and data from every other site, and it still blocks eval(), which runs a piece of text as JavaScript code.');
   // The panel's table scroller carries this lab's .table-wrap name, which the accessibility gate checks.
   await expect(page.locator('#challenge .student-table-scroll.table-wrap[tabindex="0"][aria-label]')).toHaveCount(1);
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toBe(
-    "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self'; img-src 'self' data:; "
+    "default-src 'none'; script-src 'self' 'sha256-SJM30eGz+7CFmvonsriFRY0Sbg3r5a6QNqk8k6+zer8=' "
+      + "'sha256-Datxi5NAqam+vPFBbe3+koLfadq4qTAOnrroCDe1ANk=' 'wasm-unsafe-eval' blob:; style-src 'self'; img-src 'self' data:; "
       + "font-src 'self'; connect-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'",
   );
 });
@@ -172,7 +174,7 @@ test.describe('Python Challenge', () => {
     }, LAB.reading)).toEqual({ count: 1, footer: true, reading: true });
     // The reading list keeps every entry that it had. Later additions are welcome.
     expect(await page.locator(`${LAB.reading} li`).count()).toBeGreaterThanOrEqual(LAB.readingItems);
-    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+    await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.28.1');
     await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
     expect(
       await page.locator('[data-challenge-part]').evaluateAll((nodes) =>

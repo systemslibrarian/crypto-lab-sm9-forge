@@ -9,17 +9,18 @@
  * worker from a blob: URL. None of that runs under a hash-only script-src. The owner
  * chose to loosen the policy by exactly what the runner needs, and no further:
  *
- *   script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:
+ *   script-src 'self' 'sha256-<theme pin>' 'sha256-<runner frame>' 'wasm-unsafe-eval' blob:
  *   worker-src 'self' blob:
  *   connect-src 'self'          (unchanged: the page and Python may fetch only from this site)
  *
- * The sha256 hash had to go too: while a hash is present, a browser ignores
- * 'unsafe-inline', and the runner's inline scripts would be refused. Every other
- * directive is the one the page had before.
+ * The runner's frame has one inline script, the same on every load, so its hash names it.
+ * (Until 2026-12-29 that script changed with every load. No hash could name it, and the
+ * policy had to allow 'unsafe-inline' instead.) Every other directive is the one the page
+ * had before.
  *
- * So this file now pins the WHOLE policy, directive by directive, and checks the three
- * things the loosening must never grow into: a host other than this site, 'unsafe-eval'
- * (JavaScript eval), and a wildcard. The `'unsafe-eval'` check reads whole source
+ * So this file pins the WHOLE policy, directive by directive, recomputes both hashes, and
+ * checks the four things the loosening must never grow into: a host other than this site,
+ * 'unsafe-inline', 'unsafe-eval' (JavaScript eval), and a wildcard. The `'unsafe-eval'` check reads whole source
  * tokens, because the text 'unsafe-eval' is also inside 'wasm-unsafe-eval'.
  *
  * Adapted from crypto-lab-covert-channel-studio/test/csp.test.js.
@@ -29,6 +30,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -50,8 +52,8 @@ function cspContent() {
  * attributes, which an end tag ignores (`</script foo="bar">`). A pattern demanding the
  * bare `</script>` reads a file HTML does not: it finds no end tag, the whole match
  * fails, and that script leaves this list — so the theme-pin check below never reads
- * it, and the run comes back green having checked nothing. (Until the Challenge this
- * list also fed a hash check; the scanner is kept for the theme pin.)
+ * it, and the run comes back green having checked nothing. The hash check reads this
+ * list too.
  * CodeQL js/bad-tag-filter named it here (alert 1, raised 2026-10-28).
  *
  * One limit stays, stated rather than fixed: `[^>]` stops at the first `>`, so a `>`
@@ -111,12 +113,22 @@ function directives() {
   return map;
 }
 
+const sha256 = (text) => `'sha256-${createHash('sha256').update(text, 'utf8').digest('base64')}'`;
+
+/** The hash of the script in the runner's frame, read from the shared component this lab has pinned. */
+function sandboxHash() {
+  const source = readFileSync(join(here, '../node_modules/crypto-lab-hidden-bit/src/student/python/sandbox.ts'), 'utf8');
+  const m = source.match(/PYTHON_SANDBOX_SCRIPT_HASH = '(sha256-[^']+)'/);
+  assert.ok(m, 'the shared component must publish the hash of the script in its frame');
+  return `'${m[1]}'`;
+}
+
 // The whole policy. Only script-src and worker-src differ from the policy this page had
 // before the Challenge; every other line is the old one, unchanged.
 test('the policy is exactly the old one plus what the Python runner needs', () => {
   assert.deepEqual(Object.fromEntries(directives()), {
     'default-src': ["'none'"],
-    'script-src': ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:'],
+    'script-src': ["'self'", ...inlineScripts().map(sha256), sandboxHash(), "'wasm-unsafe-eval'", 'blob:'],
     'style-src': ["'self'"],
     'img-src': ["'self'", 'data:'],
     'font-src': ["'self'"],
@@ -127,28 +139,31 @@ test('the policy is exactly the old one plus what the Python runner needs', () =
   });
 });
 
-test('the four permissions for the Python runner are present', () => {
+test('the permissions for the Python runner are present', () => {
   const policy = directives();
   const scriptSrc = policy.get('script-src') ?? [];
-  for (const source of ["'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:']) {
+  for (const source of [sandboxHash(), "'wasm-unsafe-eval'", 'blob:']) {
     assert.ok(scriptSrc.includes(source), `script-src must allow ${source} for the Python runner`);
   }
   assert.deepEqual(policy.get('worker-src'), ["'self'", 'blob:']);
   assert.deepEqual(policy.get('connect-src'), ["'self'"], "connect-src must allow only 'self'");
 });
 
-test("no hash in script-src: a hash would make the browser ignore 'unsafe-inline'", () => {
-  for (const source of directives().get('script-src') ?? []) {
-    assert.doesNotMatch(source, /^'(sha256|sha384|sha512|nonce)-/, `script-src carries ${source}`);
-  }
+test('script-src names exactly two scripts by hash: the theme pin and the script in the runner’s frame', () => {
+  assert.equal(inlineScripts().length, 1, 'index.html must have one inline script, the theme pin');
+  const named = (directives().get('script-src') ?? []).filter((source) => /^'(sha256|sha384|sha512|nonce)-/.test(source));
+  assert.deepEqual(named, [sha256(inlineScripts()[0]), sandboxHash()]);
 });
 
-test("no other host, no wildcard and no 'unsafe-eval' in any directive", () => {
-  const allowed = new Set(["'none'", "'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", 'blob:', 'data:']);
+test("no other host, no wildcard, no 'unsafe-inline' and no 'unsafe-eval' in any directive", () => {
+  const allowed = new Set([
+    "'none'", "'self'", sha256(inlineScripts()[0]), sandboxHash(), "'wasm-unsafe-eval'", 'blob:', 'data:',
+  ]);
   for (const [name, sources] of directives()) {
     for (const source of sources) {
       // Whole tokens: 'wasm-unsafe-eval' contains the text 'unsafe-eval' and is allowed.
       assert.notEqual(source, "'unsafe-eval'", `${name} allows JavaScript eval`);
+      assert.notEqual(source, "'unsafe-inline'", `${name} allows any inline script or style`);
       assert.ok(!source.includes('*'), `${name} has a wildcard: ${source}`);
       assert.ok(allowed.has(source), `${name} allows a source this page does not need: ${source}`);
     }

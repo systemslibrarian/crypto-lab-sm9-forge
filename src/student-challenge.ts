@@ -102,7 +102,7 @@ export const freshNonce: StudentExercise<ForgeryAnswer> = {
  * changed, why, and what is still forbidden, right under the editor.
  */
 export const SECURITY_NOTE =
-  'This page’s security policy (its Content Security Policy: the list of what the browser may load and run here) was stricter before the Challenge: it ran only scripts that the page named in advance. Now it also runs scripts written inside the page, WebAssembly and background workers, so that your Python can run in this page. It still blocks scripts, styles, images and data from every other site, and it still blocks eval(), which runs a piece of text as JavaScript code.';
+  'This page’s security policy (its Content Security Policy: the list of what the browser may load and run here) was stricter before the Challenge: it ran only scripts that the page named in advance. Now it also runs WebAssembly, background workers and scripts that the page makes for itself while it runs, so that your Python can run in this page. A script written inside the page still runs only if the policy names it. It still blocks scripts, styles, images and data from every other site, and it still blocks eval(), which runs a piece of text as JavaScript code.';
 
 function adaptPanel(panel: HTMLElement): void {
   const note = document.createElement('p');

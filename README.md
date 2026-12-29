@@ -173,14 +173,15 @@ geometry gate's height budget; the gate measures the drawn panel's text separate
 
 **The page's security policy changed for the Challenge.** This page's Content Security Policy
 (the browser's list of what the page may load and run) was stricter before the Challenge: it ran
-only scripts that the page named in advance. Now it also runs scripts written inside the page,
-WebAssembly and background workers, so that your Python can run in this page. It still blocks
+only scripts that the page named in advance. Now it also runs WebAssembly, background workers and
+scripts that the page makes for itself while it runs, so that your Python can run in this page. A
+script written inside the page still runs only if the policy names it. It still blocks
 scripts, styles, images and data from every other site, and it still blocks `eval()`, which runs a
-piece of text as JavaScript code. In policy terms:
-`script-src` is now `'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:` (it was `'self'` plus the
-sha256 hash of the theme pin, and a hash would make the browser ignore `'unsafe-inline'`), and
-`worker-src 'self' blob:` is new. `connect-src` is still `'self'`, and every other directive is
-unchanged. `test/csp.test.js` pins the whole policy and fails on any other host, a wildcard or
+piece of text as JavaScript code. In policy terms: `script-src` was `'self'` plus the sha256 hash
+of the theme pin. It now also has the sha256 hash of the one inline script in the Python runner's
+frame, `'wasm-unsafe-eval'` and `blob:`, and `worker-src 'self' blob:` is new. `connect-src` is
+still `'self'`, and every other directive is unchanged. `test/csp.test.js` pins the whole policy,
+recomputes both hashes, and fails on any other host, a wildcard, `'unsafe-inline'` or
 `'unsafe-eval'`.
 
 **Python kit.** The panel links to `sm9-forge-python-kit.zip`, which plays the same games on your
