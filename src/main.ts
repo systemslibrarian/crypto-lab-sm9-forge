@@ -336,7 +336,9 @@ if (challenge !== null) {
     observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) mount();
     }, { rootMargin: '600px 0px' });
-    observer.observe(challenge);
+    // An observer reports only changes, so a reader who jumps past the Challenge (find in page, or a reload
+    // that keeps the place) never brings it near the screen. Watching what follows it loads the panel for them too.
+    for (const block of [challenge, ...document.querySelectorAll('#further-reading, .related-demos, .scripture-footer')]) observer.observe(block);
   } else {
     mount();
   }
