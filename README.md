@@ -394,9 +394,9 @@ evaluates SM9's actual parameter.
 SM9's BN256 curve is not BN254: it has a different seed and `b = 5` rather than 3, and
 the warning does not name it. That is not a statement that SM9's curve is unaffected.
 
-## Curve status sources
+## Curve status · Dec 2026
 
-- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — shared dated notice and source links.
+Reviewed **31 December 2026**. **OFFICIAL ACTION:** on 30 December 2026, ODNI, ONCD, NSA, CISA and NIST put **pairing-based cryptography** in the group to mitigate immediately, as part of the move to post-quantum cryptography. SM9 is built on pairings, so that group includes it. The statement does not name SM9 or its BN256 curve, and it publishes no attack, cost, or security level. It is U.S. guidance; SM9 is a Chinese national standard, and the statement does not change that standard. [Joint statement](https://www.nist.gov/news-events/news/2026/12/usg-follow-joint-statement-post-quantum-cryptography) · [dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md)
 
 ## License
 
